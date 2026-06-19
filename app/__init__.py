@@ -69,6 +69,7 @@ def create_app(config_overrides=None):
     from app.register.routes import _register; blueprints.append(_register)
     from app.content.lead.dashboard import _dashboard; blueprints.append(_dashboard)
     from app.content.lead.analytics import _analytics; blueprints.append(_analytics)
+    from app.content.lead.expense_calendar import _expense_calendar; blueprints.append(_expense_calendar)
     from app.content.lead.transactions import _transactions; blueprints.append(_transactions)
     from app.content.lead.history import _history; blueprints.append(_history)
     from app.content.money.budgets import _budgets; blueprints.append(_budgets)

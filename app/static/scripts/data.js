@@ -239,7 +239,12 @@ function showFeedback(message, type = "error") {
   if (!feedback || !message) return;
 
   feedback.hidden = false;
-  feedback.className = `tx-feedback ${type === "success" ? "is-success" : "is-error"}`;
+  const className = type === "success"
+    ? "is-success"
+    : type === "warning"
+      ? "is-warning"
+      : "is-error";
+  feedback.className = `tx-feedback ${className}`;
   feedback.textContent = message;
 
   if (feedbackTimer) {
@@ -249,7 +254,7 @@ function showFeedback(message, type = "error") {
   feedbackTimer = window.setTimeout(() => {
     feedback.hidden = true;
     feedback.textContent = "";
-  }, 5000);
+  }, message.includes("\n") ? 12000 : 5000);
 }
 
 function updateFilterButtons() {
@@ -272,10 +277,12 @@ function updateReturnFilterInputs() {
   const current = activeFilter || "all";
   const formInput = document.getElementById("transactionReturnFilter");
   const deleteInput = document.getElementById("deleteTransactionReturnFilter");
+  const importInput = document.getElementById("transactionImportReturnFilter");
   const periodFilterInput = document.getElementById("transactionsPeriodFilter");
 
   if (formInput) formInput.value = current;
   if (deleteInput) deleteInput.value = current;
+  if (importInput) importInput.value = current;
   if (periodFilterInput) periodFilterInput.value = current;
 }
 
@@ -622,7 +629,7 @@ function consumeFeedbackFromPage() {
   const message = page.dataset.feedbackMessage;
   if (!status || !message) return;
 
-  showFeedback(message, status === "success" ? "success" : "error");
+  showFeedback(message, status === "success" ? "success" : status === "warning" ? "warning" : "error");
 
   const url = new URL(window.location.href);
   url.searchParams.delete("status");
@@ -656,6 +663,12 @@ function initTransactionsPage() {
   const initialFilter = TRANSACTION_TYPES.includes(page.dataset.initialFilter) ? page.dataset.initialFilter : "all";
 
   document.getElementById("openTransactionModal")?.addEventListener("click", openCreateTransactionModal);
+  document.getElementById("openTransactionImportModal")?.addEventListener("click", () => {
+    const form = document.getElementById("transactionImportForm");
+    if (form) form.reset();
+    updateReturnFilterInputs();
+    openOverlay("transactionImportModal");
+  });
 
   document.getElementById("transactionSearch")?.addEventListener("input", event => {
     searchQuery = event.target.value.trim();
@@ -717,6 +730,15 @@ function initTransactionsPage() {
     updateReturnFilterInputs();
   });
 
+  document.getElementById("transactionImportForm")?.addEventListener("submit", event => {
+    const fileInput = document.getElementById("transactionCsvFile");
+    updateReturnFilterInputs();
+    if (!fileInput?.files?.length) {
+      event.preventDefault();
+      showFeedback(tr("transactions.import_no_file_selected"));
+    }
+  });
+
   document.querySelectorAll("[data-close]").forEach(button => {
     button.addEventListener("click", () => closeOverlay(button.dataset.close));
   });
@@ -732,6 +754,7 @@ function initTransactionsPage() {
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
       closeOverlay("transactionModal");
+      closeOverlay("transactionImportModal");
       closeOverlay("transactionDeleteModal");
     }
   });

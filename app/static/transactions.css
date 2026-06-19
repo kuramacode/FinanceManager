@@ -9,6 +9,7 @@
   border: 1px solid rgba(45, 55, 46, 0.1);
   background: rgba(255, 255, 255, 0.88);
   color: #2a332c;
+  white-space: pre-line;
 }
 
 .tx-feedback.is-success {
@@ -21,6 +22,12 @@
   background: rgba(184, 64, 64, 0.1);
   border-color: rgba(184, 64, 64, 0.18);
   color: #8f3232;
+}
+
+.tx-feedback.is-warning {
+  background: rgba(184, 132, 64, 0.12);
+  border-color: rgba(184, 132, 64, 0.22);
+  color: #7a5527;
 }
 
 .tx-runtime-list {
@@ -454,4 +461,3 @@
     font-size: 1.7rem;
   }
 }
-

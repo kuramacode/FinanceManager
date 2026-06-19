@@ -1,4 +1,5 @@
 from datetime import datetime
+import io
 import unittest
 
 from werkzeug.security import generate_password_hash
@@ -203,6 +204,54 @@ class TestTransactionsPage(unittest.TestCase):
 
         self.assertEqual(delete_response.status_code, 302)
         self.assertIsNone(db.session.get(Transactions, transaction.id))
+
+    def test_post_import_csv_imports_valid_rows_and_reports_skips(self):
+        """CSV import creates only valid transactions for the current user."""
+        user = self._create_user()
+        other_user = self._create_user(username="bob", email="bob@example.com")
+        expense_category = self._create_category(user.id, "Food", "expense")
+        income_category = self._create_category(user.id, "Salary", "income")
+        self._create_category(other_user.id, "Private", "expense")
+        self._create_account(user.id, name="Wallet", currency_code="EUR")
+        self._create_account(other_user.id, name="Secret", currency_code="USD")
+
+        csv_body = "\n".join(
+            [
+                "amount,date,time,type,category,account,currency,description",
+                "12.50,2026-04-17,13:45,expense,Food,Wallet,EUR,Lunch",
+                "1200,2026-04-18,,income,Salary,,USD,Paycheck",
+                "9.99,2026-04-19,10:00,expense,Unknown,Wallet,EUR,Bad category",
+                "15,2026-04-20,11:00,expense,Food,Secret,USD,Wrong account",
+            ]
+        )
+
+        self._login(user.username, "secret123")
+        response = self.client.post(
+            "/transactions",
+            data={
+                "action": "import_csv",
+                "csv_file": (io.BytesIO(csv_body.encode("utf-8")), "transactions.csv"),
+                "return_filter": "all",
+            },
+            content_type="multipart/form-data",
+            follow_redirects=False,
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("status=warning", response.headers["Location"])
+
+        user_transactions = Transactions.query.filter_by(user_id=user.id).order_by(Transactions.description.asc()).all()
+        other_transactions = Transactions.query.filter_by(user_id=other_user.id).all()
+
+        self.assertEqual(len(user_transactions), 2)
+        self.assertEqual(len(other_transactions), 0)
+
+        by_description = {transaction.description: transaction for transaction in user_transactions}
+        self.assertEqual(by_description["Lunch"].category_id, expense_category.id)
+        self.assertEqual(by_description["Lunch"].currency_code, "EUR")
+        self.assertEqual(by_description["Lunch"].date, datetime(2026, 4, 17, 13, 45))
+        self.assertEqual(by_description["Paycheck"].category_id, income_category.id)
+        self.assertIsNone(by_description["Paycheck"].account_id)
 
 
 if __name__ == "__main__":

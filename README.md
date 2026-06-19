@@ -14,6 +14,7 @@ FinanceManager is a Flask web application for personal finance tracking. It help
 - Dashboard with period filters, income/expense totals, balance, latest transactions, accounts, budgets, and short insights.
 - Transaction history timeline with search, type filters, grouping, summaries, and pagination.
 - Analytics page built from real transactions, categories, accounts, budgets, and available currencies.
+- Expense calendar mockup page with switchable Classic, Analytics, and Minimal layouts built on API-ready mock data.
 - Currency page with NBU exchange-rate data and conversion support.
 - Internationalization for English and Ukrainian UI text.
 - Optional AI assistant actions for dashboard, transactions, budgets, accounts, analytics, history, categories, and currency pages.
@@ -31,6 +32,7 @@ Main UI:
 - `/transactions` - create, update, delete, filter, and summarize transactions.
 - `/history` - transaction history timeline.
 - `/analytics` - analytics view.
+- `/calendar/mockup` - expense calendar mockup with Classic, Analytics, and Minimal layouts.
 - `/accounts` - account management page.
 - `/budgets` - budget management page.
 - `/category` - category management page.
@@ -237,4 +239,3 @@ FinanceManager/
 - Root `.env` and `app/.env` are both supported.
 - Keep secrets, virtual environments, generated databases, caches, and logs out of git.
 - Some existing source comments/text may still contain mojibake from older encoding issues; README is updated to clean UTF-8 text.
-

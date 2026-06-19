@@ -63,6 +63,63 @@
       height: 12px;
     }
 
+    .btn-import-tx {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: var(--paper);
+      color: var(--text);
+      font-family: "Epilogue", sans-serif;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.15s;
+    }
+
+    .btn-import-tx:hover {
+      border-color: var(--muted);
+      background: var(--tag-bg);
+      transform: translateY(-1px);
+    }
+
+    .btn-import-tx svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .csv-format-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      padding: 12px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .csv-format-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .csv-format-copy,
+    .csv-format-sample {
+      font-size: 0.72rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .csv-format-sample {
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
     .transactions-summary {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -481,6 +538,14 @@
 
         <span class="toolbar-chip">{{ t("transactions.newest_first") }}</span>
 
+        <button class="btn-import-tx" id="openTransactionImportModal" type="button">
+          <svg viewBox="0 0 15 15" fill="none">
+            <path d="M7.5 2v7M4.8 6.4l2.7 2.7 2.7-2.7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M3 11.5h9" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+          </svg>
+          {{ t("transactions.import_csv") }}
+        </button>
+
         <button class="btn-add-tx" id="openTransactionModal" type="button">
           <svg viewBox="0 0 12 12" fill="none">
             <path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
@@ -669,6 +734,51 @@
         <div class="modal-footer">
           <button type="button" class="btn-cancel" data-close="transactionModal">{{ t("common.buttons.cancel") }}</button>
           <button type="submit" class="btn-submit" id="transactionSubmitBtn">{{ t("transactions.create_submit") }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="transactionImportModal" role="dialog" aria-modal="true" aria-labelledby="transactionImportTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="transactionImportTitle">{{ t("transactions.import_csv_title") }}</div>
+          <div class="modal-subtitle">{{ t("transactions.import_csv_subtitle") }}</div>
+        </div>
+        <button type="button" class="modal-close" data-close="transactionImportModal" aria-label="{{ t('transactions.import_close') }}">
+          <svg viewBox="0 0 12 12" fill="none">
+            <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <form class="modal-body" id="transactionImportForm" method="post" action="{{ url_for('transactions.transactions') }}" enctype="multipart/form-data">
+        <input type="hidden" name="action" value="import_csv" />
+        <input type="hidden" id="transactionImportReturnFilter" name="return_filter" value="{{ initial_filter }}" />
+        <input type="hidden" name="return_period" value="{{ period.key }}" />
+        <input type="hidden" name="return_start" value="{{ period.start_value }}" />
+        <input type="hidden" name="return_end" value="{{ period.end_value }}" />
+
+        <div class="modal-section-title">{{ t("transactions.import_csv_format") }}</div>
+        <div class="csv-format-box">
+          <div class="csv-format-title">{{ t("transactions.import_columns") }}</div>
+          <div class="csv-format-copy">{{ t("transactions.import_csv_format_copy") }}</div>
+          <code class="csv-format-sample">{{ t("transactions.import_csv_sample") }}</code>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="transactionCsvFile">{{ t("transactions.import_file") }} <span>*</span></label>
+          <input class="form-input" id="transactionCsvFile" name="csv_file" type="file" accept=".csv,text/csv" required />
+        </div>
+
+        <div class="tx-form-hint">
+          {{ t("transactions.import_file_hint") }}
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" data-close="transactionImportModal">{{ t("common.buttons.cancel") }}</button>
+          <button type="submit" class="btn-submit">{{ t("transactions.import_submit") }}</button>
         </div>
       </form>
     </div>

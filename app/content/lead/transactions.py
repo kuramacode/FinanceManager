@@ -6,16 +6,16 @@ from flask_login import login_required
 from app.i18n import format_date_range, translate as t
 from app.models import db
 from app.models.transactions import Transactions
-from app.services.accounts import AccountService
-from app.services.category import Category_Service
+from app.services.transaction_import import format_import_feedback, import_transactions_from_csv
+from app.services.transaction_service import (
+    TRANSACTION_TYPES,
+    load_transaction_reference_data,
+    parse_transaction_payload,
+)
 from app.utils.periods import PERIOD_OPTIONS, apply_period_filter, period_query_params, resolve_period
 from app.utils.main_scripts import get_userid, get_username
 
 _transactions = Blueprint("transactions", __name__)
-
-account_service = AccountService()
-category_service = Category_Service()
-TRANSACTION_TYPES = {"income", "expense", "transfer"}
 
 
 def _normalize_filter(value: str | None) -> str:
@@ -45,13 +45,7 @@ def _redirect_with_feedback(
 
 def _load_reference_data(user_id: int):
     """Завантажує категорії й рахунки користувача та будує словники для швидкого доступу за ідентифікатором."""
-    categories = category_service.get_categories(user_id)
-    accounts = account_service.get_accounts(user_id)
-
-    category_map = {int(category["id"]): category for category in categories}
-    account_map = {int(account["id"]): account for account in accounts}
-
-    return categories, accounts, category_map, account_map
+    return load_transaction_reference_data(user_id)
 
 
 def _normalize_transaction(transaction, category_map: dict[int, dict], account_map: dict[int, dict]):
@@ -228,6 +222,15 @@ def transactions():
         )
 
         try:
+            if action == "import_csv":
+                import_result = import_transactions_from_csv(user_id, request.files.get("csv_file"))
+                return _redirect_with_feedback(
+                    import_result.status,
+                    format_import_feedback(import_result),
+                    return_filter,
+                    return_period,
+                )
+
             if action == "delete":
                 transaction_id = int(request.form.get("transaction_id") or 0)
                 transaction = db.session.get(Transactions, transaction_id)
@@ -241,7 +244,7 @@ def transactions():
             if action not in {"create", "update"}:
                 raise ValueError(t("errors.unsupported_transaction_action"))
 
-            payload = _parse_transaction_payload(user_id, request.form)
+            payload = parse_transaction_payload(user_id, request.form)
 
             if action == "create":
                 transaction = Transactions(user_id=user_id, **payload)
@@ -266,7 +269,7 @@ def transactions():
     initial_filter = _normalize_filter(request.args.get("filter"))
     period = resolve_period(request.args.get("period"), request.args.get("start"), request.args.get("end"))
     feedback_status = (request.args.get("status") or "").strip().lower()
-    if feedback_status not in {"success", "error"}:
+    if feedback_status not in {"success", "error", "warning"}:
         feedback_status = ""
     feedback_message = (request.args.get("message") or "").strip()
 
