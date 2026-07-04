@@ -31,8 +31,6 @@ def get_current_period(budget):
         return None
 
     if period_type == "custom":
-        if end_date and today > end_date:
-            return None
         return start_date, end_date
 
     if period_type == "monthly":

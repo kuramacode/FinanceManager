@@ -236,6 +236,288 @@
     .hero-metric-value.pos { color: var(--income); }
     .hero-metric-value.neg { color: var(--expense); }
 
+    .month-state-panel {
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      background:
+        radial-gradient(circle at top right, rgba(58, 122, 80, 0.08), transparent 34%),
+        linear-gradient(180deg, #fcf8f0, var(--paper));
+    }
+
+    .month-state-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .month-state-copy {
+      max-width: 680px;
+    }
+
+    .month-state-kicker {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .month-state-title {
+      font-family: "Playfair Display", serif;
+      font-size: 1.55rem;
+      line-height: 1.05;
+      margin-bottom: 6px;
+    }
+
+    .month-state-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .month-state-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.68);
+      color: var(--text);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .month-state-badge::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.75;
+    }
+
+    .month-state-badge.is-healthy {
+      color: var(--income);
+      border-color: rgba(58, 122, 80, 0.22);
+      background: rgba(58, 122, 80, 0.08);
+    }
+
+    .month-state-badge.is-warning {
+      color: #9a6a16;
+      border-color: rgba(154, 106, 22, 0.18);
+      background: rgba(194, 140, 44, 0.12);
+    }
+
+    .month-state-badge.is-critical {
+      color: var(--expense);
+      border-color: rgba(184, 64, 64, 0.2);
+      background: rgba(184, 64, 64, 0.08);
+    }
+
+    .month-state-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .month-state-card {
+      min-height: 188px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.78);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .month-state-card.is-critical {
+      border-color: rgba(184, 64, 64, 0.22);
+      background: linear-gradient(180deg, rgba(184, 64, 64, 0.08), rgba(255, 255, 255, 0.88));
+    }
+
+    .month-state-card.is-warning {
+      border-color: rgba(154, 106, 22, 0.2);
+      background: linear-gradient(180deg, rgba(194, 140, 44, 0.08), rgba(255, 255, 255, 0.88));
+    }
+
+    .month-state-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .month-state-label {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .month-state-value {
+      font-family: "Playfair Display", serif;
+      font-size: 2rem;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+    }
+
+    .month-state-value.small {
+      font-size: 1.45rem;
+    }
+
+    .month-state-note {
+      font-size: 0.73rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .month-state-note.strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .month-state-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .month-state-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(224, 216, 200, 0.84);
+    }
+
+    .month-state-item:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .month-state-item-main {
+      min-width: 0;
+    }
+
+    .month-state-item-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .month-state-item-sub {
+      font-size: 0.69rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: 3px;
+    }
+
+    .month-state-item-value {
+      flex-shrink: 0;
+      text-align: right;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .month-state-item-value.critical {
+      color: var(--expense);
+    }
+
+    .month-state-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--tag-bg);
+      color: var(--muted);
+      font-size: 0.61rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .month-state-pill.required {
+      color: var(--income);
+      border-color: rgba(58, 122, 80, 0.18);
+      background: rgba(58, 122, 80, 0.08);
+    }
+
+    .month-state-placeholder,
+    .month-state-feedback {
+      min-height: 230px;
+      border-radius: 16px;
+      border: 1px dashed var(--border);
+      background: rgba(255, 255, 255, 0.54);
+      display: grid;
+      gap: 12px;
+      place-items: center;
+      text-align: center;
+      padding: 22px;
+    }
+
+    .month-state-feedback-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .month-state-feedback-copy {
+      max-width: 460px;
+      font-size: 0.74rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .month-state-feedback-action {
+      margin-top: 4px;
+    }
+
+    .month-state-loading-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .month-state-skeleton {
+      min-height: 156px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, rgba(237, 232, 222, 0.72), rgba(255, 255, 255, 0.92), rgba(237, 232, 222, 0.72));
+      background-size: 200% 100%;
+      animation: monthStateShimmer 1.4s ease-in-out infinite;
+    }
+
+    .month-state-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .month-state-footnote {
+      margin-top: 14px;
+      font-size: 0.69rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    @keyframes monthStateShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
     .budget-list,
     .account-list {
       display: flex;
@@ -450,6 +732,8 @@
         grid-template-columns: 1fr;
       }
 
+      .month-state-grid,
+      .month-state-loading-grid,
       .hero-metrics,
       .stat-cards {
         grid-template-columns: repeat(2, 1fr);
@@ -485,6 +769,8 @@
         flex-wrap: wrap;
       }
 
+      .month-state-grid,
+      .month-state-loading-grid,
       .hero-metrics,
       .stat-cards,
       .quick-actions {
@@ -557,6 +843,31 @@
           <div class="hero-metric-label">{{ t("dashboard.savings_rate") }}</div>
           <div class="hero-metric-value">{{ savings_rate }}%</div>
         </div>
+      </div>
+    </section>
+
+    <section
+      class="panel month-state-panel"
+      id="monthStatePanel"
+      data-endpoint="{{ url_for('api.get_month_state') }}"
+    >
+      <div class="month-state-head">
+        <div class="month-state-copy">
+          <div class="month-state-kicker">{{ t("dashboard.month_state.title") }}</div>
+          <div class="month-state-title">{{ t("dashboard.month_state.title") }}</div>
+          <div class="month-state-sub">{{ t("dashboard.month_state.subtitle") }}</div>
+        </div>
+        <div class="month-state-badge" id="monthStateBadge">{{ t("dashboard.month_state.loading") }}</div>
+      </div>
+
+      <div class="month-state-placeholder" id="monthStateContent">
+        <div class="month-state-loading-grid" aria-hidden="true">
+          <div class="month-state-skeleton"></div>
+          <div class="month-state-skeleton"></div>
+          <div class="month-state-skeleton"></div>
+          <div class="month-state-skeleton"></div>
+        </div>
+        <div class="month-state-feedback-copy">{{ t("dashboard.month_state.loading") }}</div>
       </div>
     </section>
 
@@ -754,4 +1065,5 @@
       </div>
     </section>
   </main>
+  <script src="{{ url_for('static', filename='scripts/dashboard-month-state.js') }}"></script>
 {% endblock %}

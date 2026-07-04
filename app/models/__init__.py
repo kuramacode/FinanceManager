@@ -8,6 +8,7 @@ from .budgets import Budget
 from .categories import Categories
 from .currencies import Currency
 from .exchange_rates import ExchangeRate
+from .planned_expenses import PlannedExpense
 from .transactions import Transactions
 from .user import User
 
@@ -19,6 +20,7 @@ __all__ = [
     "Categories",
     "Currency",
     "ExchangeRate",
+    "PlannedExpense",
     "Transactions",
     "User",
 ]

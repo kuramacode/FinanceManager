@@ -68,6 +68,8 @@ class TestExpenseCalendarPage(unittest.TestCase):
         self.assertIn("Silpo", html)
         self.assertIn('data-calendar-day-trigger="', html)
         self.assertIn("expense-calendar-day-data", html)
+        self.assertEqual(html.count('id="expenseCalendarDayModal"'), 1)
+        self.assertIn('class="modal-overlay expense-day-modal-overlay"', html)
         self.assertIn("/calendar/mockup?layout=analytics", html)
         self.assertIn("/calendar/mockup?layout=minimal", html)
 

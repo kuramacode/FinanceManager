@@ -256,6 +256,15 @@ main.expense-calendar-page {
   box-shadow: inset 0 0 0 1px rgba(42, 37, 32, 0.1);
 }
 
+.calendar-day.is-selected,
+.analytics-cell.is-selected,
+.minimal-cell.is-selected {
+  border-color: rgba(42, 37, 32, 0.34);
+  box-shadow:
+    inset 0 0 0 1px rgba(42, 37, 32, 0.12),
+    0 0 0 3px rgba(42, 37, 32, 0.06);
+}
+
 .calendar-day--soft {
   background: linear-gradient(180deg, rgba(237, 232, 222, 0.48), rgba(253, 250, 244, 0.96));
 }
@@ -994,12 +1003,50 @@ main.expense-calendar-page {
   margin-top: 10px;
 }
 
+body.expense-calendar-modal-open {
+  overflow: hidden !important;
+}
+
+.expense-day-modal-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 180ms ease, visibility 0s linear 180ms;
+}
+
+.expense-day-modal-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 180ms ease;
+}
+
 .expense-day-modal {
   width: min(720px, calc(100vw - 32px));
   max-width: 720px;
+  max-height: min(86vh, 820px);
   padding: 0;
   border-radius: 20px;
   box-shadow: 0 24px 64px rgba(30, 25, 18, 0.18);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  contain: layout paint;
+  transform: translate3d(0, 14px, 0) scale(0.985);
+  opacity: 0.98;
+  transition: transform 180ms ease, opacity 180ms ease;
+  will-change: transform, opacity;
+  animation: none;
+}
+
+.expense-day-modal-overlay.is-open .expense-day-modal {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
 }
 
 .expense-day-modal .modal-header {
@@ -1054,6 +1101,10 @@ main.expense-calendar-page {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 
 .expense-day-modal-summary {
@@ -1325,8 +1376,17 @@ main.expense-calendar-page {
     width: 100%;
   }
 
+  .expense-day-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
   .expense-day-modal {
-    width: min(100vw - 16px, 720px);
+    width: 100%;
+    max-width: none;
+    max-height: min(92vh, 820px);
+    border-radius: 22px 22px 0 0;
+    transform: translate3d(0, 18px, 0);
   }
 
   .expense-day-modal .modal-header,
@@ -1342,5 +1402,12 @@ main.expense-calendar-page {
 
   .expense-day-detail-value {
     text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expense-day-modal-overlay,
+  .expense-day-modal {
+    transition: none;
   }
 }

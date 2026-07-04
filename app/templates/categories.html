@@ -8,34 +8,33 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Epilogue:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='categories.css') }}">
-{% endblock head%}
+{% endblock head %}
 
 {% block body %}
-<!-- ── MAIN ── -->
-<main>
+<main id="categoriesPage">
   <h1 class="page-title">{{ t("categories.heading") | safe }}</h1>
   <p class="page-sub">{{ t("categories.subtitle") }}</p>
 
-  <!-- Toolbar -->
   <div class="toolbar">
-    <div class="filter-tabs">
-      <button class="filter-tab active" data-filter="all">{{ t("common.types.all") }}</button>
-      <button class="filter-tab" data-filter="expense">{{ t("common.types.expense") }}</button>
-      <button class="filter-tab" data-filter="income">{{ t("common.types.income") }}</button>
+    <div class="filter-tabs" id="categoryFilterTabs">
+      <button type="button" class="filter-tab active" data-filter="all">{{ t("common.types.all") }}</button>
+      <button type="button" class="filter-tab" data-filter="expense">{{ t("common.types.expense") }}</button>
+      <button type="button" class="filter-tab" data-filter="income">{{ t("common.types.income") }}</button>
     </div>
     <div class="toolbar-right">
       <div class="search-wrap">
         <svg viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5l3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
         <input type="text" id="search-input" placeholder="{{ t('categories.search_placeholder') }}" autocomplete="off" />
       </div>
-      <button class="btn-add" id="btn-add-cat">
+      <button type="button" class="btn-add" id="btn-add-cat">
         <svg viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         {{ t("categories.add_category") }}
       </button>
     </div>
   </div>
 
-  <!-- Expense categories -->
+  <div class="categories-feedback" id="categoriesFeedback" hidden></div>
+
   <div class="categories-section" id="section-expense">
     <div class="section-header">
       <span class="section-header-label">{{ t("common.types.expense") }}</span>
@@ -49,7 +48,6 @@
     </div>
   </div>
 
-  <!-- Income categories -->
   <div class="categories-section" id="section-income">
     <div class="section-header">
       <span class="section-header-label">{{ t("common.types.income") }}</span>
@@ -64,43 +62,64 @@
   </div>
 </main>
 
-<!-- ── ADD / EDIT MODAL ── -->
-<div class="modal-overlay" id="modal-overlay">
+<div class="modal-overlay" id="categoryModal" role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle" aria-hidden="true">
   <div class="modal">
     <div class="modal-header">
-      <div class="modal-title" id="modal-title">{{ t("categories.modal_new_title") | safe }}</div>
-      <button class="modal-close" id="modal-close">
+      <div class="modal-title" id="categoryModalTitle">{{ t("categories.modal_new_title") | safe }}</div>
+      <button type="button" class="modal-close" data-close="categoryModal" aria-label="{{ t('common.buttons.close') }}">
         <svg viewBox="0 0 11 11" fill="none"><path d="M1 1l9 9M10 1L1 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       </button>
     </div>
-    <p class="modal-sub" id="modal-sub">{{ t("categories.modal_new_subtitle") }}</p>
+    <p class="modal-sub" id="categoryModalSubtitle">{{ t("categories.modal_new_subtitle") }}</p>
 
-    <div class="field">
-      <label>{{ t("common.fields.icon") }}</label>
-      <div class="emoji-row" id="emoji-row"></div>
-    </div>
-
-    <div class="field">
-      <label>{{ t("common.fields.name") }}</label>
-      <input type="text" id="field-name" placeholder="{{ t('categories.name_placeholder') }}" maxlength="40" autocomplete="off" />
-    </div>
-
-    <div class="field">
-      <label>{{ t("common.fields.description") }} <span style="font-weight:400;text-transform:none;letter-spacing:0;">({{ t("common.optional") }})</span></label>
-      <input type="text" id="field-desc" placeholder="{{ t('categories.description_placeholder') }}" maxlength="80" autocomplete="off" />
-    </div>
-
-    <div class="field">
-      <label>{{ t("common.fields.type") }}</label>
-      <div class="type-toggle">
-        <button class="type-btn expense active" data-type="expense">{{ t("common.types.expense") }}</button>
-        <button class="type-btn income" data-type="income">{{ t("common.types.income") }}</button>
+    <form id="categoryForm">
+      <div class="field">
+        <label>{{ t("common.fields.icon") }}</label>
+        <div class="emoji-row" id="emoji-row"></div>
       </div>
+
+      <div class="field">
+        <label for="field-name">{{ t("common.fields.name") }}</label>
+        <input type="text" id="field-name" placeholder="{{ t('categories.name_placeholder') }}" maxlength="40" autocomplete="off" required />
+      </div>
+
+      <div class="field">
+        <label for="field-desc">{{ t("common.fields.description") }} <span style="font-weight:400;text-transform:none;letter-spacing:0;">({{ t("common.optional") }})</span></label>
+        <input type="text" id="field-desc" placeholder="{{ t('categories.description_placeholder') }}" maxlength="80" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label>{{ t("common.fields.type") }}</label>
+        <div class="type-toggle">
+          <button type="button" class="type-btn expense active" data-type="expense">{{ t("common.types.expense") }}</button>
+          <button type="button" class="type-btn income" data-type="income">{{ t("common.types.income") }}</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" data-close="categoryModal">{{ t("common.buttons.cancel") }}</button>
+        <button type="submit" class="btn-submit" id="btn-submit">{{ t("common.buttons.create") }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="categoryDeleteModal" role="dialog" aria-modal="true" aria-labelledby="categoryDeleteTitle" aria-hidden="true">
+  <div class="modal delete-modal">
+    <div class="delete-body">
+      <div class="delete-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10 11v6M14 11v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="delete-title" id="categoryDeleteTitle">Delete Category</div>
+      <div class="delete-desc" id="categoryDeleteDescription"></div>
     </div>
 
-    <div class="modal-actions" id="modal-actions">
-      <button class="btn-cancel" id="btn-cancel">{{ t("common.buttons.cancel") }}</button>
-      <button class="btn-submit" id="btn-submit">{{ t("common.buttons.create") }}</button>
+    <div class="delete-footer">
+      <button type="button" class="btn-cancel" data-close="categoryDeleteModal">{{ t("common.buttons.cancel") }}</button>
+      <button type="button" class="btn-delete" id="categoryDeleteConfirm">{{ t("common.buttons.delete") }}</button>
     </div>
   </div>
 </div>

@@ -573,8 +573,16 @@
     {% endif %}
   </main>
 
-  <div class="modal-overlay" id="expenseCalendarDayModal" role="dialog" aria-modal="true" aria-labelledby="expenseCalendarDayModalTitle">
-    <div class="modal expense-day-modal">
+  <div
+    class="modal-overlay expense-day-modal-overlay"
+    id="expenseCalendarDayModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="expenseCalendarDayModalTitle"
+    aria-describedby="expenseCalendarDayModalSubtitle"
+    aria-hidden="true"
+  >
+    <div class="modal expense-day-modal" tabindex="-1">
       <div class="modal-header">
         <div>
           <div class="modal-title" id="expenseCalendarDayModalTitle">{{ t("expense_calendar.day_modal_title") }}</div>
