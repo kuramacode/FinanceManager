@@ -150,6 +150,11 @@
     </nav>
 
     <div class="sidebar-footer">
+      {% if config.get('DEMO_MODE') %}
+      <p style="font-size:12px;line-height:1.4;color:#b45309;margin:0 0 12px" role="note">
+        {{ 'Навчальне демо · синтетичні операції' if current_language == 'uk' else 'Teaching demo · synthetic transactions' }}
+      </p>
+      {% endif %}
       {% include "partials/language_switcher.html" %}
       <div class="user-panel">
         <div class="user">

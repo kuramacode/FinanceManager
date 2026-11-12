@@ -75,6 +75,14 @@ class TestOpenRouterConfig(unittest.TestCase):
 
 
 class TestOpenRouterClient(unittest.TestCase):
+    def test_null_content_is_not_treated_as_a_text_answer(self):
+        with self.assertRaisesRegex(AIClientError, "no answer"):
+            OpenRouterClient._extract_message_content({"choices": [{"message": {"content": None}}]})
+
+    def test_truncated_response_identifies_the_token_limit(self):
+        with self.assertRaisesRegex(AIClientError, "AI_MAX_COMPLETION_TOKENS"):
+            OpenRouterClient._extract_message_content({"choices": [{"finish_reason": "length", "message": {"content": None}}]})
+
     def test_send_prompt_posts_chat_completion_payload(self):
         response = FakeResponse(
             payload={

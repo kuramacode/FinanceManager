@@ -4,6 +4,19 @@ FinanceManager is a Flask web application for personal finance tracking. It help
 
 > Stack: **Flask 3 + SQLAlchemy + SQLite + Jinja2 + Flask-Login + OpenRouter AI (optional)**
 
+Preparation for the 14 November 2026 teacher discussion: [Russian demo guide and Q&A](docs/teacher-discussion-2026-11-14.md).
+
+Run the isolated teaching demo (synthetic transactions, public NBU rates):
+
+```powershell
+.\env\Scripts\python.exe -m app.utils.prepare_demo
+.\env\Scripts\python.exe run_demo.py
+```
+
+Open `http://127.0.0.1:5001`; credentials are in the ignored local file `instance/demo-access.txt`.
+Creation refuses to overwrite an existing `instance/demo.db`; when already prepared, just run `run_demo.py`.
+The normal app still uses `instance/users.db` on port 5000.
+
 ## Features
 
 - User registration, login, logout, and protected finance pages.
@@ -138,16 +151,17 @@ Optional AI config:
 
 ```env
 OPENROUTER_API_KEY=your-openrouter-key
-OPENROUTER_MODEL=inclusionai/ling-2.6-flash:free
+OPENROUTER_MODEL=baidu/ernie-5.5-flash-preview:free
 OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
 AI_TIMEOUT_SECONDS=60
-AI_MAX_COMPLETION_TOKENS=800
+AI_MAX_COMPLETION_TOKENS=4096
 AI_TEMPERATURE=0.2
 OPENROUTER_SITE_URL=http://127.0.0.1:5000
 OPENROUTER_APP_TITLE=Finance Manager
 ```
 
 AI features are optional. Without `OPENROUTER_API_KEY`, the core finance app still runs, but AI endpoints cannot call the provider.
+The example model was verified on 13 November 2026. Free models can change availability and remain subject to provider rate limits. The token limit includes reasoning as well as the final answer.
 
 ### 5. Run The App
 
@@ -174,10 +188,14 @@ python -m app.utils.seed_currencies
 Import NBU exchange rates for configured currencies:
 
 ```bash
-python -m app.utils.seed_exchange_rates_nbu --start 2026-03-21 --end 2026-04-21
+python -m app.utils.seed_exchange_rates_nbu --start 2026-03-21 --end 2026-11-13 --missing-only
 ```
 
 The exchange-rate importer calls the public NBU API and writes rates into the configured SQLite database.
+Without date arguments it imports the last 31 calendar dates through today. `--missing-only` skips days
+with every configured foreign currency present. Missing currencies in NBU responses are reported explicitly;
+such dates will be checked again on the next run. Empty responses fail without inventing rates.
+Each validated day is committed independently so interrupted imports can be resumed.
 
 ## Testing
 
