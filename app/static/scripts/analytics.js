@@ -1,4 +1,4 @@
-const ANALYTICS_PERIODS = [7, 30, 90, 180];
+const ANALYTICS_PERIODS = [7, 30, 90, 180, -1];
 const ANALYTICS_COLORS = [
   "#3a7a50",
   "#b84040",
@@ -196,22 +196,7 @@ function formatRangeLabel(start, end) {
 }
 
 function formatMoney(amount, currencyCode) {
-  const code = String(currencyCode || "UAH").toUpperCase();
-
-  try {
-    return new Intl.NumberFormat(UI_LOCALE, {
-      style: "currency",
-      currency: code,
-      minimumFractionDigits: Math.abs(amount % 1) > 0 ? 2 : 0,
-      maximumFractionDigits: 2,
-    }).format(amount);
-  } catch (_) {
-    const numeric = Number(amount || 0).toLocaleString(UI_LOCALE, {
-      minimumFractionDigits: Math.abs(amount % 1) > 0 ? 2 : 0,
-      maximumFractionDigits: 2,
-    });
-    return `${numeric} ${code}`;
-  }
+  return window.ledgerFormat.money(amount, currencyCode);
 }
 
 function formatSignedMoney(amount, currencyCode) {
@@ -269,6 +254,15 @@ function findLatestTransactionDate() {
 }
 
 function currentRange() {
+  if (currentPeriod === -1) {
+    const day = window.ledgerPreferences.financial_month_start;
+    const now = new Date();
+    let start = new Date(now.getFullYear(), now.getMonth(), day);
+    if (start > now) start = new Date(now.getFullYear(), now.getMonth() - 1, day);
+    const end = new Date(start.getFullYear(), start.getMonth() + 1, day);
+    end.setMilliseconds(-1);
+    return {start, end};
+  }
   const end = endOfDay(rangeAnchorDate);
   const start = startOfDay(shiftDays(rangeAnchorDate, -(currentPeriod - 1)));
   return { start, end };
@@ -276,8 +270,10 @@ function currentRange() {
 
 function transactionsInRange() {
   const { start, end } = currentRange();
-  return analyticsTransactions.filter(transaction => {
-    if (transaction.currency_code !== currentCurrency) return false;
+  return analyticsTransactions.map(transaction => ({...transaction,
+    amount: window.ledgerFormat.convert(transaction.amount, transaction.currency_code, currentCurrency), currency_code: currentCurrency,
+  })).filter(transaction => {
+    if (transaction.amount === null) return false;
     const parsed = parseLocalDateTime(transaction.date);
     if (!parsed) return false;
     return parsed >= start && parsed <= end;
@@ -285,11 +281,19 @@ function transactionsInRange() {
 }
 
 function budgetsForCurrency() {
-  return analyticsBudgets.filter(budget => budget.currency_code === currentCurrency);
+  return convertAnalyticsRows(analyticsBudgets, ['amount_limit', 'spent', 'remaining']);
 }
 
 function accountsForCurrency() {
-  return analyticsAccounts.filter(account => account.currency_code === currentCurrency);
+  return convertAnalyticsRows(analyticsAccounts, ['balance', 'initial_balance', 'transactions_delta']);
+}
+
+function convertAnalyticsRows(rows, keys) {
+  return rows.map(row => {
+    const result = {...row, currency_code: currentCurrency};
+    keys.forEach(key => result[key] = window.ledgerFormat.convert(row[key], row.currency_code, currentCurrency));
+    return result;
+  }).filter(row => keys.every(key => row[key] !== null));
 }
 
 function summaryForRange() {
@@ -311,7 +315,7 @@ function summaryForRange() {
 
 function buildDailyBuckets(list) {
   const { start } = currentRange();
-  const totalDays = currentPeriod;
+  const totalDays = Math.round((currentRange().end - currentRange().start) / 86400000);
   const bucketMap = new Map();
   const buckets = [];
 
@@ -632,7 +636,7 @@ function renderStats() {
     <div class="card neutral">
       <div class="card-label">${escapeHtml(tr("analytics.records"))}</div>
       <div class="card-value">${summary.count}</div>
-      <div class="card-sub">${escapeHtml(tr("analytics.range_days", { days: currentPeriod, currency: currentCurrency }))}</div>
+      <div class="card-sub">${escapeHtml(tr("analytics.range_days", { days: Math.round((currentRange().end-currentRange().start)/86400000), currency: currentCurrency }))}</div>
     </div>
     <div class="card green">
       <div class="card-label">${escapeHtml(tr("common.types.income"))}</div>
@@ -1133,6 +1137,16 @@ function renderDynamicSlots() {
 }
 
 function renderAnalyticsPage() {
+  const {start, end} = currentRange();
+  const relevant = analyticsTransactions.filter(row => { const date = parseLocalDateTime(row.date); return date >= start && date <= end; });
+  const missing = [...relevant, ...analyticsAccounts, ...analyticsBudgets].some(row =>
+    window.ledgerFormat.convert(row.amount ?? row.balance ?? row.amount_limit, row.currency_code, currentCurrency) === null);
+  let notice = document.getElementById('analyticsConversionNotice');
+  if (!notice) { notice = document.createElement('p'); notice.id = 'analyticsConversionNotice'; notice.setAttribute('role', 'status'); document.getElementById('analyticsStats').before(notice); }
+  notice.textContent = missing ? tr('profile.rates_missing') : '';
+  document.getElementById('analyticsStats').hidden = missing;
+  document.getElementById('analyticsGrid').hidden = missing;
+  if (missing) return;
   renderRangeChip();
   renderStats();
   renderCashflowWidget();
@@ -1196,6 +1210,11 @@ function initAnalyticsPage() {
   rangeAnchorDate = findLatestTransactionDate();
 
   currentCurrency = String(page.dataset.primaryCurrency || "UAH").toUpperCase();
+  const periodTabs = document.getElementById('analyticsPeriodTabs');
+  if (periodTabs && !periodTabs.querySelector('[data-period="-1"]')) {
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'filter-tab';
+    button.dataset.period = '-1'; button.textContent = tr('profile.financial_period'); periodTabs.append(button);
+  }
   currentPeriod = 30;
   donutMode = "expense";
 

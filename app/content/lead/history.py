@@ -8,6 +8,8 @@ from flask_login import login_required
 
 from app.i18n import format_date_range, format_month, get_current_language, translate as t
 from app.models import Accounts, Categories, Transactions
+from app.services.preferences_service import get_preferences, format_money, format_user_date
+from app.services.financial_summary import converted_total
 from app.utils.main_scripts import get_userid, get_username
 
 _history = Blueprint("history", __name__)
@@ -38,13 +40,13 @@ def _type_label(type_name: str) -> str:
     return t(f"common.types.{type_name}") if type_name in {"income", "expense", "transfer"} else t("common.types.all")
 
 
-def _format_amount(amount: float, type_name: str) -> dict[str, str]:
+def _format_amount(amount: float, type_name: str, currency='UAH') -> dict[str, str]:
     value = abs(float(amount or 0.0))
     if type_name == "income":
-        return {"text": f"+{value:.2f}", "class": "pos"}
+        return {"text": '+' + format_money(value, currency), "class": "pos"}
     if type_name == "expense":
-        return {"text": f"-{value:.2f}", "class": "neg"}
-    return {"text": f"{value:.2f}", "class": "neutral"}
+        return {"text": '-' + format_money(value, currency), "class": "neg"}
+    return {"text": format_money(value, currency), "class": "neutral"}
 
 
 def _date_label(value) -> dict[str, str]:
@@ -54,19 +56,20 @@ def _date_label(value) -> dict[str, str]:
     language = get_current_language()
     weekdays = _WEEKDAYS.get(language, _WEEKDAYS["en"])
     return {
-        "title": f"{format_month(value.month, language=language)} {value.day}",
+        "title": format_user_date(value),
         "subtitle": weekdays[value.weekday()],
     }
 
 
 def _build_summary(records: list[dict]) -> dict:
-    income_total = sum(item["amount"] for item in records if item["type"] == "income")
-    expense_total = sum(item["amount"] for item in records if item["type"] == "expense")
+    currency = get_preferences()['primary_currency']
+    income_total = converted_total([(item['amount'], item['currency_code']) for item in records if item['type'] == 'income'], currency)
+    expense_total = converted_total([(item['amount'], item['currency_code']) for item in records if item['type'] == 'expense'], currency)
     return {
         "count": len(records),
         "income_total": income_total,
         "expense_total": expense_total,
-        "net_total": income_total - expense_total,
+        "net_total": income_total - expense_total if income_total is not None and expense_total is not None else None,
     }
 
 
@@ -92,7 +95,7 @@ def _build_records(user_id: int) -> list[dict]:
         category = categories.get(transaction.category_id)
         account = accounts.get(transaction.account_id) if transaction.account_id is not None else None
         amount = float(transaction.amount or 0.0)
-        formatted_amount = _format_amount(amount, type_name)
+        formatted_amount = _format_amount(amount, type_name, transaction.currency_code)
 
         records.append(
             {
@@ -152,9 +155,11 @@ def _group_records(records: list[dict]) -> list[dict]:
 
     result = []
     for group in grouped.values():
-        total = group["total"]
-        group["total_text"] = f"{total:+.2f}" if total else "0.00"
-        group["total_class"] = "pos" if total > 0 else "neg" if total < 0 else "neutral"
+        summary = _build_summary(group['records'])
+        total = summary['net_total']
+        group['total'] = total
+        group['total_text'] = format_money(total)
+        group['total_class'] = 'pos' if total and total > 0 else 'neg' if total and total < 0 else 'neutral'
         result.append(group)
     return result
 

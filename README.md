@@ -4,6 +4,8 @@ FinanceManager is a Flask web application for personal finance tracking. It help
 
 > Stack: **Flask 3 + SQLAlchemy + SQLite + Jinja2 + Flask-Login + OpenRouter AI (optional)**
 
+Profile, preferences, security and migration instructions: [Ledger account documentation (Russian)](docs/ledger-profile.md).
+
 Preparation for the 14 November 2026 teacher discussion: [Russian demo guide and Q&A](docs/teacher-discussion-2026-11-14.md).
 
 Run the isolated teaching demo (synthetic transactions, public NBU rates):
@@ -20,6 +22,7 @@ The normal app still uses `instance/users.db` on port 5000.
 ## Features
 
 - User registration, login, logout, and protected finance pages.
+- Personal account at `/profile`: persistent preferences, avatars, revocable sessions, password changes, in-app notifications, export and account deletion.
 - Transaction management for `income`, `expense`, and `transfer` operations.
 - Account management with balances, currency, status, type, subtitle, note, and emoji.
 - Category management for income, expense, and transfer categories.
@@ -40,6 +43,7 @@ Main UI:
 - `/` - public landing page.
 - `/register` - user registration.
 - `/login` - user authentication.
+- `/profile` - personal account with seven sections and direct section links.
 - `/logout` - logout.
 - `/dashboard` - finance dashboard.
 - `/transactions` - create, update, delete, filter, and summarize transactions.
@@ -166,6 +170,7 @@ The example model was verified on 13 November 2026. Free models can change avail
 ### 5. Run The App
 
 ```bash
+python -m app.utils.migrate
 python run.py
 ```
 
@@ -175,7 +180,12 @@ Open:
 http://127.0.0.1:5000
 ```
 
-The Flask app is created through `app.create_app()`. On startup it ensures the SQLite directory exists and runs `db.create_all()`.
+The Flask app is created through `app.create_app()`. Schema changes use Alembic migrations.
+Run `python -m app.utils.migrate` before starting a new or upgraded installation. It backs up an existing SQLite database,
+validates the legacy schema and upgrades it. Existing users must sign in again after the profile/session migration.
+`db.create_all()` is reserved for isolated test databases.
+Startup validates the schema of the database actually selected by SQLAlchemy and reports its exact path and migration command if fields are missing.
+`run_demo.py` uses `instance/demo.db`, independently of the main database; migrate that file separately as described in the profile documentation.
 
 ## Seed Data
 

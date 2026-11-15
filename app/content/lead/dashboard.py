@@ -87,18 +87,20 @@ def _build_dashboard_insights(balance, income_sum, budgets, transactions):
 def dashboard():
     """Обробляє маршрут `dashboard`."""
     user_id = get_userid()
+    from app.services.preferences_service import get_preferences
+    currency = get_preferences()['primary_currency']
     period = resolve_period(request.args.get("period"), request.args.get("start"), request.args.get("end"))
     transactions = get_last_transactions(user_id, period.start, period.end)
-    income_sum = get_sum_income(user_id, period.start, period.end)
-    expense_sum = get_sum_expense(user_id, period.start, period.end)
-    balance = income_sum - expense_sum
+    income_sum = get_sum_income(user_id, period.start, period.end, currency)
+    expense_sum = get_sum_expense(user_id, period.start, period.end, currency)
+    balance = income_sum - expense_sum if income_sum is not None and expense_sum is not None else None
 
     categories_lookup = get_categories_lookup(user_id)
     accounts = account_service.get_accounts(user_id)
     budgets = budget_service.get_budgets(user_id)
     active_budgets = [budget for budget in budgets if budget.get("is_active")]
-    savings_rate = round((balance / income_sum) * 100) if income_sum else 0
-    dashboard_insights = _build_dashboard_insights(balance, income_sum, budgets, transactions)
+    savings_rate = round((balance / income_sum) * 100) if income_sum and balance is not None else 0
+    dashboard_insights = _build_dashboard_insights(balance, income_sum, budgets, transactions) if balance is not None else []
 
     return render_template(
         "dashboard.html",
@@ -107,7 +109,7 @@ def dashboard():
         income_sum=income_sum,
         expense_sum=expense_sum,
         balance=balance,
-        dashboard_currency="UAH",
+        dashboard_currency=currency,
         userID=user_id,
         categories_lookup=categories_lookup,
         accounts=accounts,

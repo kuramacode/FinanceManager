@@ -5,6 +5,7 @@ from collections import defaultdict
 from datetime import date
 from typing import Protocol
 
+from app.services.preferences_service import get_preferences, format_money, format_user_date
 from app.i18n import format_month, format_short_date, get_current_language, translate as t
 
 
@@ -469,7 +470,7 @@ def build_expense_calendar_view(
         ],
         "top_category": top_category_name or t("common.unknown_category"),
         "calendar": {
-            "weekday_labels": _WEEKDAY_LABELS.get(get_current_language(), _WEEKDAY_LABELS["en"]),
+            "weekday_labels": _weekday_labels(),
             "weeks": weeks,
             "today_iso": today.isoformat(),
             "day_details": {
@@ -510,7 +511,7 @@ def _month_start(value: date) -> date:
 
 
 def _format_money(amount: float, currency: str) -> str:
-    return f"{amount:.2f}\u00a0{currency}"
+    return format_money(amount, currency)
 
 
 def _currency_symbol(currency: str) -> str:
@@ -531,7 +532,7 @@ def _format_compact_money(amount: float, currency: str) -> str:
 def _format_short_label(value: date | None) -> str:
     if value is None:
         return t("common.unknown_date")
-    return format_short_date(value)
+    return format_user_date(value)
 
 
 def _entry_title(item: dict | None) -> str:
@@ -606,7 +607,7 @@ def _build_weeks(
     currency: str,
     today: date,
 ) -> list[dict]:
-    calendar = Calendar(firstweekday=0)
+    calendar = Calendar(firstweekday=get_preferences()['first_day_of_week'])
     language = get_current_language()
     weekday_names = _WEEKDAY_WIDE.get(language, _WEEKDAY_WIDE["en"])
     weeks = []
@@ -832,3 +833,9 @@ def _intensity_class(*, total: float, max_total: float) -> str:
     if ratio >= 0.28:
         return "medium"
     return "soft"
+
+
+def _weekday_labels():
+    labels = _WEEKDAY_LABELS.get(get_current_language(), _WEEKDAY_LABELS['en'])
+    first = get_preferences()['first_day_of_week']
+    return labels[first:] + labels[:first]

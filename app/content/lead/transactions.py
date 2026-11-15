@@ -68,26 +68,14 @@ def _normalize_transaction(transaction, category_map: dict[int, dict], account_m
 
 
 def _build_transactions_summary(transactions_data: list[dict]) -> dict:
-    income_total = round(
-        sum(transaction["amount"] for transaction in transactions_data if transaction["type"] == "income"),
-        2,
-    )
-    expense_total = round(
-        sum(transaction["amount"] for transaction in transactions_data if transaction["type"] == "expense"),
-        2,
-    )
-    transfer_total = round(
-        sum(transaction["amount"] for transaction in transactions_data if transaction["type"] == "transfer"),
-        2,
-    )
-
-    return {
-        "count": len(transactions_data),
-        "income_total": income_total,
-        "expense_total": expense_total,
-        "transfer_total": transfer_total,
-        "net_total": round(income_total - expense_total, 2),
-    }
+    from app.services.financial_summary import converted_total
+    from app.services.preferences_service import get_preferences
+    currency = get_preferences()['primary_currency']
+    totals = {kind: converted_total([(tx['amount'],tx['currency_code']) for tx in transactions_data if tx['type']==kind],currency)
+              for kind in ('income','expense','transfer')}
+    return {'count':len(transactions_data),'income_total':totals['income'],'expense_total':totals['expense'],
+            'transfer_total':totals['transfer'], 'net_total': totals['income'] - totals['expense']
+            if totals['income'] is not None and totals['expense'] is not None else None}
 
 
 @_transactions.route("/transactions", methods=["GET", "POST"])

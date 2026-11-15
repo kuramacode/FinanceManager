@@ -16,6 +16,7 @@ from app import create_app
 from app.config import BASE_DIR
 from app.models import db
 from app.utils.database import sqlite_db_path, sqlite_uri_for_path
+from app.utils.migrate import migrate_database
 from app.utils.script import (
     DEFAULT_SEED_FILE, _upsert_accounts, _upsert_categories, _upsert_budgets,
     _upsert_budget_categories, _upsert_transactions,
@@ -32,6 +33,7 @@ def prepare_demo(as_of: date) -> Path:
 
     fixture = json.loads(DEFAULT_SEED_FILE.read_text(encoding="utf-8"))
     password = secrets.token_urlsafe(12)
+    migrate_database(sqlite_uri_for_path(target))
     app = create_app({"SQLALCHEMY_DATABASE_URI": sqlite_uri_for_path(target)})
     month_start = as_of.replace(day=1)
     previous_month = month_start - timedelta(days=1)
@@ -56,6 +58,9 @@ def prepare_demo(as_of: date) -> Path:
 
     with closing(sqlite3.connect(source)) as src, closing(sqlite3.connect(target)) as dst, dst:
         dst.execute("PRAGMA foreign_keys = ON")
+        # This is a freshly created, empty demo. Copy the source currency IDs so
+        # existing fixture references remain consistent with the source catalog.
+        dst.execute('DELETE FROM currencies')
         # Only public reference data crosses from the real database into the demo.
         for table, columns in (
             ("currencies", "id, code, name, flag"),

@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, jsonify, request
 from flask_login import LoginManager
 from app.config import Config
 from app.i18n import register_i18n
@@ -63,6 +63,20 @@ def create_app(config_overrides=None):
         return get_app_shell_context()
     
     db.init_app(app)
+    from app.services.profile_security import register_security
+    from app.services.preferences_service import get_preferences, format_money, format_user_date
+    register_security(app)
+    app.jinja_env.filters['money'] = format_money
+    app.jinja_env.filters['user_date'] = format_user_date
+
+    @app.context_processor
+    def inject_preferences():
+        from flask_login import current_user
+        from app.services.profile_service import serialize_user
+        from app.services.exchange_rates import load_latest_rates_from_db
+        rates, _ = load_latest_rates_from_db()
+        return {'preferences': get_preferences(), 'display_rates': rates,
+                'shell_profile': serialize_user(current_user) if current_user.is_authenticated else None}
     blueprints = []
     from app.main.routes import _main; blueprints.append(_main)
     from app.auth.routes import _auth; blueprints.append(_auth)
@@ -78,6 +92,8 @@ def create_app(config_overrides=None):
     from app.content.manage.category import _categories; blueprints.append(_categories)
     from app.api.routes import _api
     from app.api.ai.ai import _ai
+    from app.profile.routes import profile
+    app.register_blueprint(profile)
     app.register_blueprint(_api, url_prefix="/api")
     app.register_blueprint(_ai)
     for br in blueprints:
@@ -87,7 +103,15 @@ def create_app(config_overrides=None):
         db_path = ensure_sqlite_directory(app.config['SQLALCHEMY_DATABASE_URI'])
         if db_path is not None:
             os.makedirs(os.path.dirname(db_path), exist_ok=True)
-        db.create_all()
+        if app.config.get('TESTING'):
+            db.create_all()
+        else:
+            from app.utils.schema import require_current_schema
+            try:
+                require_current_schema(db.engine)
+            except Exception:
+                db.engine.dispose()
+                raise
 
     
     return app
@@ -95,4 +119,16 @@ def create_app(config_overrides=None):
 @login_manager.user_loader
 def load_user(user_id):
     """Завантажує користувача з бази даних для Flask-Login."""
-    return db.session.get(User, int(user_id))
+    try:
+        return db.session.get(User, int(user_id))
+    except (TypeError, ValueError):
+        return None
+
+
+@login_manager.unauthorized_handler
+def unauthorized():
+    from flask import redirect, url_for
+    from app.i18n import translate as t
+    if request.path.startswith('/api/'):
+        return jsonify(error=t('profile.session_expired'), code='unauthorized', errors={}), 401
+    return redirect(url_for('auth.login', next=request.path))

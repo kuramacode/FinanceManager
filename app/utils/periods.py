@@ -7,7 +7,7 @@ from calendar import monthrange
 from app.i18n import format_date_range, format_month_year, translate as t
 
 
-PERIOD_OPTIONS = ("month", "last_30", "year", "all", "custom")
+PERIOD_OPTIONS = ("month", "financial_month", "last_30", "year", "all", "custom")
 
 
 @dataclass(frozen=True)
@@ -48,10 +48,20 @@ def _date_input(value: datetime | None) -> str:
 
 
 def resolve_period(period: str | None, start: str | None = None, end: str | None = None) -> PeriodSelection:
-    now = datetime.now()
+    from app.services.preferences_service import get_preferences, local_now
+    now = local_now()
     selected = (period or "month").strip().lower()
     if selected not in PERIOD_OPTIONS:
         selected = "month"
+
+    if selected == 'financial_month':
+        day = get_preferences()['financial_month_start']
+        start_at = now.replace(day=day, hour=0, minute=0, second=0, microsecond=0)
+        if start_at > now:
+            start_at = (start_at.replace(day=1) - timedelta(days=1)).replace(day=day)
+        end_at = (start_at.replace(day=28) + timedelta(days=4)).replace(day=day)
+        return PeriodSelection(selected, start_at, end_at, format_date_range(start_at, end_at - timedelta(days=1)),
+                               _date_input(start_at), _date_input(end_at - timedelta(days=1)))
 
     if selected == "last_30":
         start_at = datetime.combine((now - timedelta(days=29)).date(), time.min)

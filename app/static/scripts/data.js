@@ -142,22 +142,11 @@ function formatDateTime(value) {
     options.year = "numeric";
   }
 
-  return parsed.toLocaleString(UI_LOCALE, options);
+  return window.ledgerFormat.date(parsed, true);
 }
 
 function formatMoney(amount, currencyCode) {
-  const value = Number(amount || 0);
-  const abs = Math.abs(value).toLocaleString(UI_LOCALE, {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
-  const code = String(currencyCode || "UAH").toUpperCase();
-
-  if (code === "USD") return `$${abs}`;
-  if (code === "EUR") return `EUR ${abs}`;
-  if (code === "GBP") return `GBP ${abs}`;
-  if (code === "UAH") return `UAH ${abs}`;
-  return `${abs} ${code}`;
+  return window.ledgerFormat.money(amount, currencyCode);
 }
 
 function amountDisplay(transaction) {
@@ -709,7 +698,7 @@ function resetTransactionForm() {
   document.getElementById("transactionTime").value = toInputTime(now);
 
   renderAccountOptions("");
-  const defaultAccount = sortedAccounts().find(account => account.status !== "closed");
+  const defaultAccount = accounts.find(account => account.id === window.ledgerPreferences.default_account_id && account.status === "active");
   if (defaultAccount) {
     document.getElementById("transactionAccount").value = String(defaultAccount.id);
   }

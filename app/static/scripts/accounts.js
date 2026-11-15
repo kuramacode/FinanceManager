@@ -110,14 +110,7 @@ function currencySymbol(code) {
 }
 
 function fmtBalance(balance, code) {
-  const sym = currencySymbol(code);
-  const abs = Math.abs(balance).toLocaleString(UI_LOCALE, {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2
-  });
-  const known = ['UAH', 'USD', 'EUR', 'GBP'];
-  if (known.includes(code)) return `${balance < 0 ? '-' : ''}${sym}${abs}`;
-  return `${balance < 0 ? '-' : ''}${abs} ${code}`;
+  return window.ledgerFormat.money(balance, code);
 }
 
 function statusBadgeClass(status) {
@@ -166,17 +159,17 @@ function updateSummary() {
   const activeAccounts = accounts.filter(a => a.status === 'active');
   const frozenCount    = accounts.filter(a => a.status === 'frozen').length;
 
-  const netWorth        = activeAccounts.reduce((sum, a) => sum + a.balance, 0);
-  const positiveBalance = activeAccounts.filter(a => a.balance > 0).reduce((s, a) => s + a.balance, 0);
-  const negativeBalance = Math.abs(activeAccounts.filter(a => a.balance < 0).reduce((s, a) => s + a.balance, 0));
+  const netWorth        = window.ledgerFormat.total(activeAccounts, "balance");
+  const positiveBalance = window.ledgerFormat.total(activeAccounts.filter(a => a.balance > 0), "balance");
+  const negativeBalance = window.ledgerFormat.total(activeAccounts.filter(a => a.balance < 0).map(a => ({...a,balance:Math.abs(a.balance)})), "balance");
 
   const total       = accounts.length;
   const activeCount = activeAccounts.length;
 
   const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-  set('sum-net-worth', `₴${netWorth.toLocaleString(UI_LOCALE)}`);
-  set('sum-cash-bank', `₴${positiveBalance.toLocaleString(UI_LOCALE)}`);
-  set('sum-credit',    `₴${negativeBalance.toLocaleString(UI_LOCALE)}`);
+  set('sum-net-worth', netWorth === null ? tr('profile.rates_missing') : window.ledgerFormat.money(netWorth));
+  set('sum-cash-bank', window.ledgerFormat.money(positiveBalance));
+  set('sum-credit', window.ledgerFormat.money(negativeBalance));
   set('sum-total',     total);
   set('sum-detail',    tr('accounts.active_frozen_detail', { active: activeCount, frozen: frozenCount }));
 }

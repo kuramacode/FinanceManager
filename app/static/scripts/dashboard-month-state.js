@@ -25,6 +25,7 @@
   }
 
   function formatMoney(amount, currency, digits) {
+    if (window.ledgerFormat) return window.ledgerFormat.money(amount, currency);
     const number = Number(amount || 0);
     const fractionDigits = Number.isInteger(number) ? 0 : 2;
     const resolvedDigits = typeof digits === "number" ? digits : fractionDigits;

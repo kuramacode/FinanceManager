@@ -260,7 +260,8 @@ def get_month_state():
     try:
         user_id = get_userid()
         month_value = request.args.get("month")
-        currency_code = request.args.get("currency")
+        from app.services.preferences_service import get_preferences
+        currency_code = request.args.get("currency") or get_preferences()['primary_currency']
         state = month_state_service.get_month_financial_state(
             user_id,
             target_month=month_value,

@@ -64,7 +64,7 @@ function parseDate(value) {
 function formatDateShort(value) {
   const parsed = parseDate(value);
   if (!parsed) return "--";
-  return parsed.toLocaleDateString(UI_LOCALE, { month: "short", day: "numeric" });
+  return window.ledgerFormat.date(parsed);
 }
 
 function formatDateRange(start, end) {
@@ -73,18 +73,7 @@ function formatDateRange(start, end) {
 }
 
 function formatMoney(amount, code) {
-  const value = Number(amount || 0);
-  const abs = Math.abs(value).toLocaleString(UI_LOCALE, {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
-  const prefix = value < 0 ? "-" : "";
-
-  if (code === "USD") return `${prefix}$${abs}`;
-  if (code === "EUR") return `${prefix}EUR ${abs}`;
-  if (code === "GBP") return `${prefix}GBP ${abs}`;
-  if (code === "UAH") return `${prefix}UAH ${abs}`;
-  return `${prefix}${abs} ${code}`;
+  return window.ledgerFormat.money(amount, code);
 }
 
 function statusMeta(status) {
@@ -236,18 +225,9 @@ function remainingMeta(budget) {
 }
 
 function buildCurrencyBreakdown(list, key) {
-  if (!list.length) return "--";
-
-  const totals = new Map();
-  list.forEach(item => {
-    const code = item.currency_code || "UAH";
-    totals.set(code, (totals.get(code) || 0) + Number(item[key] || 0));
-  });
-
-  return Array.from(totals.entries())
-    .sort((left, right) => left[0].localeCompare(right[0]))
-    .map(([code, total]) => formatMoney(total, code))
-    .join(" / ");
+  if (key === "spent" && list.some(item => item.conversion_error)) return tr("profile.rates_missing");
+  const total = window.ledgerFormat.total(list, key);
+  return total === null ? tr("profile.rates_missing") : window.ledgerFormat.money(total);
 }
 
 function filteredBudgets() {

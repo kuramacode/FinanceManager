@@ -576,19 +576,19 @@
 
       <div class="card green">
         <div class="card-label">{{ t("common.types.income") }}</div>
-        <div class="card-value">+{{ "%.2f"|format(summary.income_total) }}</div>
+        <div class="card-value">{{ summary.income_total|money }}</div>
         <div class="card-sub">{{ t("transactions.income_sub") }}</div>
       </div>
 
       <div class="card red">
         <div class="card-label">{{ t("common.types.expenses") }}</div>
-        <div class="card-value">-{{ "%.2f"|format(summary.expense_total) }}</div>
+        <div class="card-value">{{ summary.expense_total|money }}</div>
         <div class="card-sub">{{ t("transactions.expenses_sub") }}</div>
       </div>
 
       <div class="card neutral">
         <div class="card-label">{{ t("transactions.net_result") }}</div>
-        <div class="card-value">{% if summary.net_total >= 0 %}+{% endif %}{{ "%.2f"|format(summary.net_total) }}</div>
+        <div class="card-value">{{ summary.net_total|money }}</div>
         <div class="card-sub">{{ t("transactions.net_result_sub") }}</div>
       </div>
     </section>
@@ -722,6 +722,7 @@
       </div>
 
       <form class="modal-body" id="transactionForm" method="post" action="{{ url_for('transactions.transactions') }}" autocomplete="off">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" id="transactionFormAction" name="action" value="create" />
         <input type="hidden" id="transactionId" name="transaction_id" value="" />
         <input type="hidden" id="transactionReturnFilter" name="return_filter" value="{{ initial_filter }}" />
@@ -843,6 +844,7 @@
       </div>
 
       <form class="modal-body" id="transactionImportForm" method="post" action="{{ url_for('transactions.transactions') }}" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="action" value="import_csv" />
         <input type="hidden" id="transactionImportReturnFilter" name="return_filter" value="{{ initial_filter }}" />
         <input type="hidden" name="return_period" value="{{ period.key }}" />
@@ -876,6 +878,7 @@
   <div class="modal-overlay" id="transactionDeleteModal" role="dialog" aria-modal="true" aria-labelledby="transactionDeleteTitle">
     <div class="modal tx-delete-modal">
       <form class="delete-form" id="transactionDeleteForm" method="post" action="{{ url_for('transactions.transactions') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="action" value="delete" />
         <input type="hidden" name="transaction_id" id="deleteTransactionId" value="" />
         <input type="hidden" name="return_filter" id="deleteTransactionReturnFilter" value="{{ initial_filter }}" />

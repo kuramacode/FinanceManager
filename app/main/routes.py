@@ -14,6 +14,11 @@ def main():
 @_main.route("/language/<language>", methods=["POST"])
 def set_language(language):
     normalized = normalize_language(language) or "en"
+    from flask_login import current_user
+    if current_user.is_authenticated:
+        from app.models import db
+        current_user.preferences = {**(current_user.preferences or {}), 'language': normalized}
+        db.session.commit()
     next_url = request.form.get("next") or request.referrer or url_for("main.main")
     if not is_safe_redirect_target(next_url):
         next_url = url_for("main.main")

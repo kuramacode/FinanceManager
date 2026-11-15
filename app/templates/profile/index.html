@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block head %}
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('profile.title') }} · Ledger</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='profile.css') }}">
+{% endblock %}
+{% macro field(name, type='text', value='', required=false, maxlength=none) %}
+<div class="profile-field">
+  <label for="p-{{ name }}">{{ t('profile.' ~ name) }}</label>
+  <input id="p-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}" {% if required %}required{% endif %} {% if maxlength %}maxlength="{{ maxlength }}"{% endif %} {% if type == 'password' %}autocomplete="{{ 'current-password' if name == 'current_password' else 'new-password' }}"{% endif %} aria-describedby="error-{{ name }}">
+  <small class="field-error" id="error-{{ name }}" data-error-for="{{ name }}"></small>
+</div>
+{% endmacro %}
+{% macro select(name, options, selected) %}
+<div class="profile-field"><label for="p-{{ name }}">{{ t('profile.' ~ name) }}</label>
+<select id="p-{{ name }}" name="{{ name }}" aria-describedby="error-{{ name }}">{% for value,label in options %}<option value="{{ value }}" {% if value|string == selected|string %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+<small class="field-error" id="error-{{ name }}" data-error-for="{{ name }}"></small></div>
+{% endmacro %}
+{% macro toggle(name) %}
+<label class="profile-toggle"><span>{{ t('profile.' ~ name) }}</span><input type="checkbox" name="{{ name }}" {% if preferences[name] %}checked{% endif %}><span class="toggle-track" aria-hidden="true"></span></label>
+{% endmacro %}
+{% macro actions() %}
+<div class="profile-form-error" role="alert"></div><div class="profile-form-actions"><button class="p-button primary" type="submit">{{ t('profile.save') }}</button><button class="p-button" type="reset">{{ t('profile.cancel') }}</button></div>
+{% endmacro %}
+{% block body %}
+<main class="profile-page" id="profilePage" data-section="{{ section }}">
+  <header class="profile-page-header"><div><p class="profile-eyebrow">LEDGER / {{ t('nav.personal') }}</p><h1>{{ t('profile.title') }}</h1><p>{{ t('profile.subtitle') }}</p></div><span class="profile-account-badge">{{ profile_data.username }}</span></header>
+  <div class="profile-layout">
+    <nav class="profile-nav" aria-label="{{ t('profile.title') }}">
+      {% for name in sections %}<a href="{{ url_for('profile.index', section=name) }}" data-section-link="{{ name }}" {% if name == section %}aria-current="page"{% endif %}><span class="profile-nav-number" aria-hidden="true">0{{ loop.index }}</span>{{ t('profile.' ~ name) }}</a>{% endfor %}
+    </nav>
+    <div class="profile-workspace">
+    {% for name in sections %}
+      <section class="profile-section" id="section-{{ name }}" data-section="{{ name }}" {% if name != section %}hidden{% endif %} aria-labelledby="heading-{{ name }}">
+        <header class="profile-section-header"><h2 id="heading-{{ name }}" tabindex="-1">{{ t('profile.' ~ name) }}</h2><p>{{ t('profile.' ~ name ~ '_desc') }}</p></header>
+        {% if name == 'overview' %}
+        <div class="profile-card identity-card">
+          <div class="profile-identity"><div class="profile-avatar" data-profile-avatar>{% if profile_data.avatar_url %}<img src="{{ profile_data.avatar_url }}" alt="{{ t('profile.avatar') }}">{% else %}{{ profile_data.initials }}{% endif %}</div><div><h3 data-profile-name>{{ profile_data.full_name or profile_data.username }}</h3><p data-profile-email>{{ profile_data.email }}</p><span class="profile-joined">{{ t('profile.registered') }} {{ profile_data.created_at|user_date }}</span></div></div>
+          <div class="profile-identity-meta"><span data-profile-currency>{{ preferences.primary_currency }}</span><span data-profile-language>{{ 'Українська' if preferences.language == 'uk' else 'English' }}</span><a class="p-button" href="?section=personal" data-section-link="personal">{{ t('profile.edit') }} ↗</a></div>
+          <div class="profile-completion"><span>{{ t('profile.complete') }} <strong id="completionLabel">{{ profile_data.completion }}%</strong></span><progress id="completionProgress" max="100" value="{{ profile_data.completion }}">{{ profile_data.completion }}%</progress></div>
+        </div>
+        <div id="profileSummary" class="profile-stat-grid" aria-live="polite" aria-busy="true">{% for item in ['balance','income','expenses','active_budgets','transactions','accounts'] %}<div class="profile-card profile-stat"><span>{{ t('profile.' ~ item) }}</span><strong class="profile-skeleton">&nbsp;</strong></div>{% endfor %}</div>
+        <div class="profile-card"><h3>{{ t('profile.quick_actions') }}</h3><div class="profile-quick-links">{% for endpoint,label in [('transactions.transactions','transactions'),('accounts.accounts','accounts'),('budgets.budgets','budgets')] %}<a href="{{ url_for(endpoint) }}">{{ t('nav.' ~ label) }} <span>↗</span></a>{% endfor %}</div></div>
+        <div class="profile-card"><h3>{{ t('profile.recent_activity') }}</h3><div data-events></div></div>
+        {% elif name == 'personal' %}
+        <div class="profile-card"><div class="avatar-editor"><div class="profile-avatar" id="avatarPreview" data-profile-avatar>{% if profile_data.avatar_url %}<img src="{{ profile_data.avatar_url }}" alt="{{ t('profile.avatar') }}">{% else %}{{ profile_data.initials }}{% endif %}</div><form id="avatarForm"><label for="avatarFile">{{ t('profile.avatar') }}</label><p>{{ t('profile.avatar_hint') }}</p><input type="file" id="avatarFile" name="avatar" accept="image/jpeg,image/png,image/webp"><div class="profile-form-error" role="alert"></div><div class="profile-form-actions"><button type="submit" class="p-button" disabled>{{ t('profile.upload') }}</button><button type="button" class="p-button text" id="removeAvatar" {% if not profile_data.avatar_url %}disabled{% endif %}>{{ t('profile.remove_avatar') }}</button></div></form></div></div>
+        <form class="profile-card" data-profile-form="personal" data-endpoint="/api/profile"><div class="profile-fields">
+          {{ field('first_name', value=profile_data.first_name, maxlength=80) }}{{ field('last_name', value=profile_data.last_name, maxlength=80) }}
+          {{ field('username', value=profile_data.username, required=true, maxlength=100) }}{{ field('email', type='email', value=profile_data.email, required=true, maxlength=100) }}
+          <div class="profile-field full"><label for="p-bio">{{ t('profile.bio') }}</label><textarea id="p-bio" name="bio" maxlength="300" rows="3" aria-describedby="error-bio">{{ profile_data.bio }}</textarea><small class="field-error" id="error-bio" data-error-for="bio"></small></div>
+        </div>{{ actions() }}</form>
+        <form class="profile-card" data-profile-form="regional" data-endpoint="/api/profile/preferences"><div class="profile-fields">
+          <div class="profile-field"><label for="p-timezone">{{ t('profile.timezone') }}</label><select name="timezone" id="p-timezone">{% for zone in timezones %}<option {% if zone == preferences.timezone %}selected{% endif %}>{{ zone }}</option>{% endfor %}</select><small data-error-for="timezone" class="field-error"></small></div>
+          {{ select('date_format', [('DD.MM.YYYY','DD.MM.YYYY'),('MM/DD/YYYY','MM/DD/YYYY'),('YYYY-MM-DD','YYYY-MM-DD')], preferences.date_format) }}
+        </div>{{ actions() }}</form>
+        {% elif name == 'financial' %}
+        <form class="profile-card" data-profile-form="financial" data-endpoint="/api/profile/preferences"><div class="profile-fields">
+          <div class="profile-field"><label for="p-primary_currency">{{ t('profile.primary_currency') }}</label><select name="primary_currency" id="p-primary_currency">{% for currency in currencies %}<option value="{{ currency.code }}" {% if currency.code == preferences.primary_currency %}selected{% endif %}>{{ currency.code }} · {{ currency.name }}</option>{% endfor %}</select><small class="field-error" data-error-for="primary_currency"></small></div>
+          {{ select('currency_display', [('symbol',t('profile.symbol')),('code',t('profile.code'))], preferences.currency_display) }}
+          {{ select('number_format', [('en-US','1,234.56'),('uk-UA','1 234,56'),('de-DE','1.234,56')], preferences.number_format) }}
+          {{ select('first_day_of_week', [(0,t('profile.monday')),(6,t('profile.sunday'))], preferences.first_day_of_week) }}
+          <div class="profile-field"><label for="p-financial_month_start">{{ t('profile.financial_month_start') }}</label><input type="number" name="financial_month_start" id="p-financial_month_start" value="{{ preferences.financial_month_start }}" min="1" max="28" required><small data-error-for="financial_month_start" class="field-error"></small></div>
+          <div class="profile-field"><label for="p-default_account_id">{{ t('profile.default_account_id') }}</label><select name="default_account_id" id="p-default_account_id"><option value="">{{ t('profile.no_default') }}</option>{% for account in profile_accounts %}<option value="{{ account.id }}" {% if preferences.default_account_id == account.id %}selected{% endif %}>{{ account.name }} · {{ account.currency_code }}</option>{% endfor %}</select><small class="field-error" data-error-for="default_account_id"></small></div>
+          {{ select('start_page', [('dashboard',t('nav.dashboard')),('transactions',t('nav.transactions')),('accounts',t('nav.accounts')),('budgets',t('nav.budgets')),('analytics',t('nav.analytics')),('profile',t('profile.title'))], preferences.start_page) }}
+        </div><p class="profile-hint">{{ t('profile.currency_note') }}</p><p class="profile-hint">{{ t('profile.month_note') }}</p>{{ actions() }}</form>
+        {% elif name == 'appearance' %}
+        <form class="profile-card" data-profile-form="appearance" data-endpoint="/api/profile/preferences">
+          <fieldset class="theme-options"><legend>{{ t('profile.theme') }}</legend>{% for theme in ['light','dark','system'] %}<label class="theme-option"><input type="radio" name="theme" value="{{ theme }}" {% if theme == preferences.theme %}checked{% endif %}><span class="theme-preview {{ theme }}"><i></i><b></b><b></b></span><span>{{ t('profile.' ~ theme) }}</span></label>{% endfor %}</fieldset>
+          <div class="profile-fields">{{ select('language', [('en','English'),('uk','Українська')], preferences.language) }}{{ select('accent_color', [('green',t('profile.green')),('blue',t('profile.blue')),('violet',t('profile.violet'))], preferences.accent_color) }}</div>
+          <div class="profile-toggles">{% for key in ['compact_mode','reduced_motion','sidebar_collapsed','hide_amounts'] %}{{ toggle(key) }}{% endfor %}</div><p class="profile-hint">{{ t('profile.hide_note') }}</p>{{ actions() }}
+        </form>
+        {% elif name == 'security' %}
+        <form class="profile-card" data-profile-form="password" data-endpoint="/api/profile/change-password" data-method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h3>{{ t('profile.change_password') }}</h3><p class="profile-hint">{{ t('profile.password_hint') }}</p><div class="profile-fields">{{ field('current_password',type='password',required=true,maxlength=128) }}<div></div>{{ field('new_password',type='password',required=true,maxlength=128) }}{{ field('confirm_password',type='password',required=true,maxlength=128) }}</div>{{ actions() }}</form>
+        <div class="profile-card"><div class="profile-card-heading"><h3>{{ t('profile.sessions') }}</h3><button class="p-button text" id="revokeOthers">{{ t('profile.revoke_others') }}</button></div><div id="profileSessions" aria-live="polite"></div></div>
+        <div class="profile-card"><h3>{{ t('profile.recent_activity') }}</h3><div data-events></div></div><p class="profile-hint">{{ t('profile.two_factor_note') }}</p>
+        {% elif name == 'notifications' %}
+        <div class="profile-notice">{{ t('profile.delivery_note') }}</div>
+        <form class="profile-card" data-profile-form="notifications" data-endpoint="/api/profile/preferences">
+          {% for key in ['budget_alerts','monthly_reports','large_transactions','security_notifications','planned_reminders'] %}{{ toggle(key) }}{% endfor %}
+          <div class="profile-fields">{% for key,min,max in [('budget_threshold',1,100),('large_transaction_threshold',1,1000000000),('reminder_days',0,30)] %}<div class="profile-field"><label for="p-{{ key }}">{{ t('profile.' ~ key) }}</label><input type="number" id="p-{{ key }}" name="{{ key }}" min="{{ min }}" max="{{ max }}" value="{{ preferences[key] }}" required><small class="field-error" data-error-for="{{ key }}"></small></div>{% endfor %}</div>
+          <p class="profile-hint">{{ t('profile.security_note') }}</p>{{ actions() }}</form>
+        <div class="profile-card"><div class="profile-card-heading"><h3>{{ t('profile.notifications') }}</h3><button class="p-button text" id="refreshNotifications">{{ t('profile.refresh') }}</button></div><div id="profileNotifications" aria-live="polite"></div></div>
+        {% elif name == 'privacy' %}
+        <div class="profile-card"><div class="profile-card-icon" aria-hidden="true">↓</div><h3>{{ t('profile.export') }}</h3><p>{{ t('profile.export_note') }}</p><div class="profile-form-actions"><a class="p-button primary" href="/api/profile/export?format=json" download>{{ t('profile.export_json') }}</a><a class="p-button" href="/api/profile/export?format=csv" download>{{ t('profile.export_csv') }}</a></div></div>
+        <div class="profile-card danger-card"><h3>{{ t('profile.delete') }}</h3><p>{{ t('profile.delete_note') }}</p><button class="p-button danger" id="openDelete">{{ t('profile.delete') }}</button></div>
+        {% endif %}
+      </section>
+    {% endfor %}
+    </div>
+  </div>
+</main>
+<dialog class="profile-dialog" id="unsavedDialog" aria-labelledby="unsavedTitle"><h2 id="unsavedTitle">{{ t('profile.unsaved_title') }}</h2><p>{{ t('profile.unsaved') }}</p><div class="profile-form-actions"><button class="p-button" data-dialog-close>{{ t('profile.cancel') }}</button><button class="p-button primary" id="discardChanges">{{ t('profile.discard') }}</button></div></dialog>
+<dialog class="profile-dialog" id="deleteDialog" aria-labelledby="deleteTitle"><h2 id="deleteTitle">{{ t('profile.delete') }}</h2><p>{{ t('profile.delete_note') }}</p><p>{{ t('profile.delete_export') }}</p><a href="/api/profile/export?format=json" download>{{ t('profile.export_json') }} ↓</a><form id="deleteForm"><div class="profile-field"><label for="deletePassword">{{ t('profile.current_password') }}</label><input type="password" name="current_password" id="deletePassword" autocomplete="current-password" required><small class="field-error" data-error-for="current_password"></small></div><div class="profile-field"><label for="deleteConfirmation">{{ t('profile.delete_type') }}</label><input name="confirmation" id="deleteConfirmation" autocomplete="off" pattern="DELETE" required><small class="field-error" data-error-for="confirmation"></small></div><div class="profile-form-error" role="alert"></div><div class="profile-form-actions"><button class="p-button" type="button" data-dialog-close>{{ t('profile.cancel') }}</button><button class="p-button danger" type="submit">{{ t('profile.delete') }}</button></div></form></dialog>
+<script id="profile-data" type="application/json">{{ profile_data|tojson }}</script>
+<script src="{{ url_for('static', filename='scripts/profile.js') }}" defer></script>
+{% endblock %}

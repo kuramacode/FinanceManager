@@ -126,7 +126,7 @@
 
     const title = document.createElement("div");
     title.className = "ledger-toast-title";
-    title.textContent = options.title || TITLE_BY_TYPE[type] || TITLE_BY_TYPE.info;
+    title.textContent = options.title || window.t?.(`profile.${type}`) || TITLE_BY_TYPE[type] || TITLE_BY_TYPE.info;
 
     const copy = document.createElement("div");
     copy.className = "ledger-toast-message";

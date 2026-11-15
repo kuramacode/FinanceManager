@@ -1,0 +1,22 @@
+:root{--profile-accent:#356748;--color-primary:var(--profile-accent);--color-background:var(--bg);--color-surface:var(--paper);--color-text:var(--text);--color-border:var(--border)}
+html[data-theme=light]{color-scheme:light;--muted:#71685e}
+html[data-theme=dark]{color-scheme:dark;--bg:#171d1b;--paper:#212a26;--bg-card:#212a26;--surface:#212a26;--text:#eeeae3;--muted:#b2b6ac;--border:#414c43;--tag-bg:#303b34;--sidebar:#101713;--income:#93d4a2;--expense:#ffaaa7;--sidebar-muted:#bdc6bd;--sidebar-hover:#26362c;--sidebar-active:#34493c;--profile-accent:#4b835c;--accent:#a7dcb2}
+html[data-accent=blue]{--profile-accent:#315f99}html[data-accent=violet]{--profile-accent:#7050a5}
+html[data-theme=dark][data-accent=blue]{--profile-accent:#426da7}html[data-theme=dark][data-accent=violet]{--profile-accent:#7e5db1}
+:focus-visible{outline:3px solid var(--profile-accent)!important;outline-offset:3px!important}
+.user-avatar{overflow:hidden}.user-avatar img{width:100%;height:100%;object-fit:cover}.profile-user-link{text-decoration:none;color:inherit;min-width:0}.profile-user-link:hover .user-name{text-decoration:underline}
+html[data-theme=dark] .mobile-shell,html[data-theme=dark] .mobile-nav-drawer{background:var(--paper);color:var(--text)}
+html[data-theme=dark] :is(input,select,textarea){background-color:var(--paper);color:var(--text);border-color:var(--border)}
+html[data-theme=dark] :is(.modal,.modal-content,.widget-modal,.confirm-modal,.dropdown-menu,.ledger-toast){background-color:var(--paper);color:var(--text);border-color:var(--border)}
+html[data-compact-mode=true] main{font-size:13px}html[data-compact-mode=true] :is(.profile-card,.card,.account-card,.budget-card){padding:16px}html[data-compact-mode=true] :is(td,.tx-row,.history-item){padding-top:8px;padding-bottom:8px}
+html[data-reduced-motion=true] *,html[data-reduced-motion=true] *:before,html[data-reduced-motion=true] *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(min-width:901px){html[data-sidebar-collapsed=true] body>aside{width:76px;padding-inline:12px}html[data-sidebar-collapsed=true] body>aside nav a{font-size:0;justify-content:center;padding:13px}html[data-sidebar-collapsed=true] body>aside nav svg{width:20px;height:20px;flex-shrink:0}html[data-sidebar-collapsed=true] body>aside :is(.logo-name,.nav-label,.user-name,.user-role,.language-switcher,.logout-button){display:none}html[data-sidebar-collapsed=true] body>aside .sidebar-logo{padding-inline:0;justify-content:center}html[data-sidebar-collapsed=true] body>aside .sidebar-footer{padding-inline:0}html[data-sidebar-collapsed=true] body>main{margin-left:0}html[data-sidebar-collapsed=true] .user{padding:0}}
+html[data-hide-amounts=true] :is(.hero-balance,.hero-metric-value,.account-balance,.account-value,.budget-current,.budget-limit,.budget-sub,.tx-amount,.tx-amount-value,.history-amount,.summary-value,.summary-card-value,.stat-value,.card-value,.summary-pill-value,.donut-center-value,.donut-legend-value,.breakdown-value,.account-cell-text.positive,.account-cell-text.negative,.account-cell-text.amount-positive,.account-cell-text.amount-negative,.month-state-amount,.calendar-day-total,.calendar-summary-value,.expense-amount,.financial-amount){filter:blur(8px);user-select:none}
+html[data-hide-amounts=true] :is(.analytics-chart,.chart-container,.calendar-cell-amount,.expense-day-amount,.bar-value){visibility:hidden}
+html[data-theme=dark] .theme-option input:checked~.theme-preview{border-color:#a7dcb2}
+
+[hidden]{display:none!important}
+html[data-theme=light]{--sidebar-muted:rgba(255,255,255,.7)}
+html[data-hide-amounts=true] :is(.item-amount,.history-total-value,.month-state-item-value,.month-state-limit-value,.month-state-preview-value,.hero-insight-text){filter:blur(8px);user-select:none}
+html[data-hide-amounts=true] #analyticsGrid svg text{visibility:hidden}
