@@ -19,6 +19,7 @@
     ['compact_mode', 'reduced_motion', 'sidebar_collapsed', 'hide_amounts'].forEach(key => {
       root.dataset[key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase())] = String(Boolean(prefs[key]));
     });
+    window.dispatchEvent?.(new CustomEvent('ledger:preferences-change', {detail: {...prefs}}));
   }
   function money(amount, currency = prefs.primary_currency) {
     if (prefs.hide_amounts) return '••••';

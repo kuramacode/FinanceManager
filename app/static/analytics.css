@@ -187,7 +187,7 @@ main.analytics-page {
 
 .widget-action-btn.danger:hover {
   color: var(--expense);
-  border-color: rgba(184, 64, 64, 0.22);
+  border-color: var(--expense-border);
 }
 
 .widget-action-btn svg {
@@ -262,8 +262,8 @@ main.analytics-page {
   color: var(--muted);
   font-size: 0.78rem;
   line-height: 1.5;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(247, 241, 231, 0.7));
-  border: 1px dashed #d7cebe;
+  background: var(--paper);
+  border: 1px dashed var(--input-border);
   border-radius: 14px;
   padding: 24px;
 }
@@ -372,7 +372,7 @@ main.analytics-page {
 .breakdown-track {
   height: 8px;
   border-radius: 999px;
-  background: #e8e0d2;
+  background: var(--tag-bg);
   overflow: hidden;
 }
 
@@ -396,7 +396,7 @@ main.analytics-page {
 }
 
 .budget-fill.warning {
-  background: #c28c2c;
+  background: var(--warning);
 }
 
 .budget-fill.exceeded {
@@ -489,7 +489,7 @@ main.analytics-page {
 
 .donut-tab.active {
   background: var(--sidebar);
-  color: #fdfaf4;
+  color: var(--on-strong);
 }
 
 .donut-tab:hover:not(.active) {
@@ -548,8 +548,8 @@ main.analytics-page {
 .empty-tile {
   width: 100%;
   border-radius: 16px;
-  border: 1px dashed #d4cab9;
-  background: rgba(253, 250, 244, 0.65);
+  border: 1px dashed var(--input-border);
+  background: var(--paper);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -605,7 +605,7 @@ main.analytics-page {
 .widget-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(42, 37, 32, 0.5);
+  background: var(--overlay);
   backdrop-filter: blur(3px);
   display: none;
   align-items: center;

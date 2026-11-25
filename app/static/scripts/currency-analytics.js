@@ -1,11 +1,11 @@
 const CURRENCY_UI_LOCALE = window.ledgerI18n?.locale || "uk-UA";
 const CURRENCY_PALETTE = [
-  "#3a7a50",
-  "#b84040",
-  "#4a72b0",
-  "#c47a2a",
-  "#7a4ab0",
-  "#2a8a8a",
+  "--income",
+  "--expense",
+  "--chart-blue",
+  "--chart-orange",
+  "--chart-violet",
+  "--chart-teal",
 ];
 
 let currencyAnalyticsInitialized = false;
@@ -77,9 +77,11 @@ function latestHistory(code) {
 
 function chartTooltipConfig() {
   return {
-    backgroundColor: "#2a2520",
-    titleColor: "rgba(255,255,255,0.45)",
-    bodyColor: "#fdfaf4",
+    backgroundColor: cssVar("--paper"),
+    borderColor: cssVar("--border"),
+    borderWidth: 1,
+    titleColor: cssVar("--muted"),
+    bodyColor: cssVar("--text"),
     padding: 12,
     cornerRadius: 8,
     titleFont: { family: "Epilogue", size: 11 },
@@ -159,7 +161,7 @@ function renderCurrencyRateChart() {
   const values = history.map(item => item.rate);
   const change = ((values.at(-1) - values[0]) / values[0]) * 100;
   const lineColor = change >= 0 ? cssVar("--income") : cssVar("--expense");
-  const fillColor = change >= 0 ? "rgba(58,122,80,0.07)" : "rgba(184,64,64,0.07)";
+  const fillColor = cssVar(change >= 0 ? "--income-soft" : "--expense-soft");
 
   if (currencyRateChart) currencyRateChart.destroy();
 
@@ -248,7 +250,7 @@ function renderCurrencyCompareChart() {
 
   const labels = histories[0].data.map(item => formatChartDate(item.date));
   const datasets = histories.map((history, index) => {
-    const color = CURRENCY_PALETTE[index % CURRENCY_PALETTE.length];
+    const color = cssVar(CURRENCY_PALETTE[index % CURRENCY_PALETTE.length]);
     return {
       label: history.code,
       data: history.data.map(item => item.rate),
@@ -311,6 +313,10 @@ function renderCurrencyCharts() {
   renderCurrencyRateChart();
   renderCurrencyCompareChart();
 }
+
+window.addEventListener('ledger:preferences-change', () => {
+  if (currencyAnalyticsInitialized) renderCurrencyCharts();
+});
 
 function initCurrencyAnalytics() {
   if (currencyAnalyticsInitialized) {

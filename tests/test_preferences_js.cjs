@@ -8,12 +8,28 @@ function harness(overrides = {}) {
   const prefs = {primary_currency:'USD',currency_display:'code',number_format:'en-US',date_format:'DD.MM.YYYY',timezone:'Europe/Kyiv',theme:'system',...overrides};
   const nodes = {'ledger-preferences':{textContent:JSON.stringify(prefs)},'ledger-display-rates':{textContent:JSON.stringify({USD:40,UAH:1,EUR:44})}};
   const calls=[];
+  const events=[];
+  const media={matches:true,addEventListener:(_, listener)=>{media.change=listener;}};
+  class CustomEvent { constructor(type, options) { this.type=type; this.detail=options.detail; } }
   const document={documentElement:{dataset:{}},getElementById:id=>nodes[id],querySelector:()=>({content:'csrf-test'}),addEventListener:()=>{}};
-  const window={fetch:async(...args)=>{calls.push(args);return {ok:true};},t:key=>key};
-  const context=vm.createContext({window,document,matchMedia:()=>({matches:true,addEventListener:()=>{}}),location:{href:'https://ledger.test/profile',origin:'https://ledger.test'},Intl,Date,URL,Headers,Request,JSON,Number,String,Boolean,Math});
+  const window={fetch:async(...args)=>{calls.push(args);return {ok:true};},t:key=>key,dispatchEvent:event=>events.push(event)};
+  const context=vm.createContext({window,document,matchMedia:()=>media,CustomEvent,location:{href:'https://ledger.test/profile',origin:'https://ledger.test'},Intl,Date,URL,Headers,Request,JSON,Number,String,Boolean,Math});
   vm.runInContext(fs.readFileSync('app/static/scripts/preferences.js','utf8'),context);
-  return {window,document,calls};
+  return {window,document,calls,events,media};
 }
+
+test('system changes update charts and explicit themes remain selected',()=>{
+  const {window,document,events,media}=harness();
+  media.matches=false; media.change();
+  assert.equal(document.documentElement.dataset.theme,'light');
+  assert.equal(events.at(-1).type,'ledger:preferences-change');
+  window.applyLedgerPreferences({theme:'dark'});
+  const priorEvent=events.at(-1);
+  media.change();
+  assert.equal(document.documentElement.dataset.theme,'dark');
+  window.applyLedgerPreferences({theme:'light'});
+  assert.equal(priorEvent.detail.theme,'dark'); // Event consumers receive a snapshot.
+});
 
 test('converts a mixed-currency total and refuses missing rates',()=>{
   const {window}=harness();

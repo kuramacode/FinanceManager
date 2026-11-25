@@ -1,13 +1,13 @@
 const ANALYTICS_PERIODS = [7, 30, 90, 180, -1];
 const ANALYTICS_COLORS = [
-  "#3a7a50",
-  "#b84040",
-  "#4a72b0",
-  "#c28c2c",
-  "#7a5ccf",
-  "#2a8a8a",
-  "#a06030",
-  "#8a4d5f",
+  "var(--income)",
+  "var(--expense)",
+  "var(--chart-blue)",
+  "var(--warning)",
+  "var(--chart-violet)",
+  "var(--chart-teal)",
+  "var(--chart-orange)",
+  "var(--chart-rose)",
 ];
 
 const DEFAULT_WIDGET_SLOTS = {
@@ -480,8 +480,8 @@ function renderLineChartSvg({ labels, series, positiveOnly = false, ySuffix = ""
     const y = margins.top + plotHeight * ratio;
     const label = `${Number(value).toFixed(ySuffix ? 0 : 0)}${ySuffix}`;
     return `
-      <line x1="${margins.left}" y1="${y.toFixed(2)}" x2="${width - margins.right}" y2="${y.toFixed(2)}" stroke="#e0d8c8" stroke-width="1" />
-      <text x="${margins.left - 10}" y="${(y + 4).toFixed(2)}" text-anchor="end" fill="#9a9080" font-size="11" font-family="Epilogue">${escapeHtml(label)}</text>
+      <line x1="${margins.left}" y1="${y.toFixed(2)}" x2="${width - margins.right}" y2="${y.toFixed(2)}" stroke="var(--border)" stroke-width="1" />
+      <text x="${margins.left - 10}" y="${(y + 4).toFixed(2)}" text-anchor="end" fill="var(--muted)" font-size="11" font-family="Epilogue">${escapeHtml(label)}</text>
     `;
   }).join("");
 
@@ -489,7 +489,7 @@ function renderLineChartSvg({ labels, series, positiveOnly = false, ySuffix = ""
   const tickMarkup = tickIndexes.map(index => {
     const x = xAt(index);
     return `
-      <text x="${x.toFixed(2)}" y="${height - 8}" text-anchor="middle" fill="#9a9080" font-size="11" font-family="Epilogue">${escapeHtml(labels[index])}</text>
+      <text x="${x.toFixed(2)}" y="${height - 8}" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="Epilogue">${escapeHtml(labels[index])}</text>
     `;
   }).join("");
 
@@ -499,7 +499,7 @@ function renderLineChartSvg({ labels, series, positiveOnly = false, ySuffix = ""
       ? `<path d="${areaPath(points, baselineY)}" fill="${item.fillColor}" opacity="1"></path>`
       : "";
     const pointMarkup = labels.length <= 30
-      ? points.map(point => `<circle cx="${point.x.toFixed(2)}" cy="${point.y.toFixed(2)}" r="3.5" fill="${item.color}" stroke="#fdfaf4" stroke-width="2"></circle>`).join("")
+      ? points.map(point => `<circle cx="${point.x.toFixed(2)}" cy="${point.y.toFixed(2)}" r="3.5" fill="${item.color}" stroke="var(--paper)" stroke-width="2"></circle>`).join("")
       : "";
 
     return `
@@ -513,7 +513,7 @@ function renderLineChartSvg({ labels, series, positiveOnly = false, ySuffix = ""
     <div class="chart-shell">
       <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Analytics chart">
         ${gridMarkup}
-        <line x1="${margins.left}" y1="${baselineY.toFixed(2)}" x2="${width - margins.right}" y2="${baselineY.toFixed(2)}" stroke="#cabfab" stroke-width="1.2" />
+        <line x1="${margins.left}" y1="${baselineY.toFixed(2)}" x2="${width - margins.right}" y2="${baselineY.toFixed(2)}" stroke="var(--input-border)" stroke-width="1.2" />
         ${seriesMarkup}
         ${tickMarkup}
       </svg>
@@ -544,8 +544,8 @@ function renderBarChartSvg({ labels, series, ySuffix = "" }) {
     const value = maxValue - maxValue * ratio;
     const y = margins.top + plotHeight * ratio;
     return `
-      <line x1="${margins.left}" y1="${y.toFixed(2)}" x2="${width - margins.right}" y2="${y.toFixed(2)}" stroke="#e0d8c8" stroke-width="1" />
-      <text x="${margins.left - 10}" y="${(y + 4).toFixed(2)}" text-anchor="end" fill="#9a9080" font-size="11" font-family="Epilogue">${escapeHtml(`${Number(value).toFixed(0)}${ySuffix}`)}</text>
+      <line x1="${margins.left}" y1="${y.toFixed(2)}" x2="${width - margins.right}" y2="${y.toFixed(2)}" stroke="var(--border)" stroke-width="1" />
+      <text x="${margins.left - 10}" y="${(y + 4).toFixed(2)}" text-anchor="end" fill="var(--muted)" font-size="11" font-family="Epilogue">${escapeHtml(`${Number(value).toFixed(0)}${ySuffix}`)}</text>
     `;
   }).join("");
 
@@ -574,7 +574,7 @@ function renderBarChartSvg({ labels, series, ySuffix = "" }) {
   const tickMarkup = tickIndexes.map(index => {
     const x = margins.left + index * groupWidth + groupWidth / 2;
     return `
-      <text x="${x.toFixed(2)}" y="${height - 8}" text-anchor="middle" fill="#9a9080" font-size="11" font-family="Epilogue">${escapeHtml(labels[index])}</text>
+      <text x="${x.toFixed(2)}" y="${height - 8}" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="Epilogue">${escapeHtml(labels[index])}</text>
     `;
   }).join("");
 
@@ -674,11 +674,11 @@ function renderCashflowWidget() {
     labels: buckets.map(bucket => bucket.shortLabel),
     series: [
       {
-        color: "#3a7a50",
+        color: "var(--income)",
         values: buckets.map(bucket => bucket.income),
       },
       {
-        color: "#b84040",
+        color: "var(--expense)",
         values: buckets.map(bucket => bucket.expense),
       },
     ],
@@ -702,8 +702,8 @@ function renderCashflowWidget() {
     </div>
     ${chartMarkup}
     <div class="chart-legend">
-      <span class="chart-legend-item"><span class="legend-swatch" style="background:#3a7a50"></span>${escapeHtml(tr("common.types.income"))}</span>
-      <span class="chart-legend-item"><span class="legend-swatch" style="background:#b84040"></span>${escapeHtml(tr("common.types.expenses"))}</span>
+      <span class="chart-legend-item"><span class="legend-swatch" style="background:var(--income)"></span>${escapeHtml(tr("common.types.income"))}</span>
+      <span class="chart-legend-item"><span class="legend-swatch" style="background:var(--expense)"></span>${escapeHtml(tr("common.types.expenses"))}</span>
     </div>
   `;
 
@@ -884,8 +884,8 @@ function renderIncomeExpenseBarsWidget() {
   const content = renderBarChartSvg({
     labels: buckets.map(bucket => bucket.shortLabel),
     series: [
-      { color: "#3a7a50", values: buckets.map(bucket => bucket.income) },
-      { color: "#b84040", values: buckets.map(bucket => bucket.expense) },
+      { color: "var(--income)", values: buckets.map(bucket => bucket.income) },
+      { color: "var(--expense)", values: buckets.map(bucket => bucket.expense) },
     ],
   });
 
@@ -896,8 +896,8 @@ function renderIncomeExpenseBarsWidget() {
     content: `
       ${content}
       <div class="chart-legend">
-        <span class="chart-legend-item"><span class="legend-swatch" style="background:#3a7a50"></span>${escapeHtml(tr("common.types.income"))}</span>
-        <span class="chart-legend-item"><span class="legend-swatch" style="background:#b84040"></span>${escapeHtml(tr("common.types.expenses"))}</span>
+        <span class="chart-legend-item"><span class="legend-swatch" style="background:var(--income)"></span>${escapeHtml(tr("common.types.income"))}</span>
+        <span class="chart-legend-item"><span class="legend-swatch" style="background:var(--expense)"></span>${escapeHtml(tr("common.types.expenses"))}</span>
       </div>
     `,
     removable: true,
@@ -917,8 +917,8 @@ function renderSavingsRateWidget() {
     labels: buckets.map(bucket => bucket.shortLabel),
     series: [
       {
-        color: "#4a72b0",
-        fillColor: "rgba(74, 114, 176, 0.12)",
+        color: "var(--chart-blue)",
+        fillColor: "var(--info-soft)",
         values,
       },
     ],
@@ -986,8 +986,8 @@ function renderNetFlowWidget() {
     labels: buckets.map(bucket => bucket.shortLabel),
     series: [
       {
-        color: "#2a2520",
-        fillColor: "rgba(42, 37, 32, 0.08)",
+        color: "var(--text)",
+        fillColor: "var(--tag-bg)",
         values,
       },
     ],
@@ -1008,7 +1008,7 @@ function renderActivityWidget() {
     labels: buckets.map(bucket => bucket.shortLabel),
     series: [
       {
-        color: "#476e87",
+        color: "var(--info)",
         values: buckets.map(bucket => bucket.count),
       },
     ],

@@ -6,28 +6,28 @@
   margin: 18px 0 0;
   padding: 14px 16px;
   border-radius: 18px;
-  border: 1px solid rgba(45, 55, 46, 0.1);
-  background: rgba(255, 255, 255, 0.88);
-  color: #2a332c;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  color: var(--text);
   white-space: pre-line;
 }
 
 .tx-feedback.is-success {
-  background: rgba(58, 122, 80, 0.12);
-  border-color: rgba(58, 122, 80, 0.2);
-  color: #2f6b45;
+  background: var(--income-soft);
+  border-color: var(--income-border);
+  color: var(--income);
 }
 
 .tx-feedback.is-error {
-  background: rgba(184, 64, 64, 0.1);
-  border-color: rgba(184, 64, 64, 0.18);
-  color: #8f3232;
+  background: var(--expense-soft);
+  border-color: var(--expense-border);
+  color: var(--expense);
 }
 
 .tx-feedback.is-warning {
-  background: rgba(184, 132, 64, 0.12);
-  border-color: rgba(184, 132, 64, 0.22);
-  color: #7a5527;
+  background: var(--warning-soft);
+  border-color: var(--warning-border);
+  color: var(--warning);
 }
 
 .tx-runtime-list {
@@ -39,7 +39,7 @@
 }
 
 .tx-item.transfer .tx-amount {
-  color: #567691;
+  color: var(--info);
 }
 
 .tx-item-head {
@@ -54,8 +54,8 @@
   min-height: 24px;
   padding: 3px 9px;
   border-radius: 999px;
-  background: #f4efe7;
-  color: #6a726b;
+  background: var(--bg);
+  color: var(--muted);
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -63,23 +63,23 @@
 }
 
 .tx-pill.income {
-  color: #3a7a50;
-  background: rgba(58, 122, 80, 0.11);
+  color: var(--income);
+  background: var(--income-soft);
 }
 
 .tx-pill.expense {
-  color: #b84040;
-  background: rgba(184, 64, 64, 0.11);
+  color: var(--expense);
+  background: var(--expense-soft);
 }
 
 .tx-pill.transfer {
-  color: #476e87;
-  background: rgba(71, 110, 135, 0.11);
+  color: var(--info);
+  background: var(--info-soft);
 }
 
 .tx-note {
   margin-top: 6px;
-  color: #8d948e;
+  color: var(--muted);
   font-size: 0.84rem;
 }
 
@@ -92,7 +92,7 @@
 .tx-meta .tx-currency::before {
   content: "•";
   margin-right: 8px;
-  color: #b7b1a7;
+  color: var(--tag-bg);
 }
 
 .tx-actions {
@@ -108,22 +108,22 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(53, 45, 29, 0.09);
+  border: 1px solid var(--border);
   border-radius: 12px;
-  background: #fffcf8;
-  color: #6a706b;
+  background: var(--paper);
+  color: var(--muted);
   cursor: pointer;
   transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
 .tx-action-btn:hover {
   transform: translateY(-1px);
-  border-color: rgba(53, 45, 29, 0.18);
+  border-color: var(--border);
 }
 
 .tx-action-btn.danger:hover {
-  color: #b84040;
-  border-color: rgba(184, 64, 64, 0.24);
+  color: var(--expense);
+  border-color: var(--expense-border);
 }
 
 .tx-action-btn svg {
@@ -146,7 +146,7 @@
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(30, 25, 18, 0.46);
+  background: var(--overlay);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
   z-index: 1000;
@@ -171,7 +171,7 @@
   overflow: auto;
   border-radius: 20px;
   border: 1px solid var(--border);
-  background: #fffaf3;
+  background: var(--paper);
   box-shadow: 0 24px 64px rgba(30, 25, 18, 0.18);
   transform: translateY(14px) scale(0.98);
   transition: transform 0.22s ease, opacity 0.22s ease;
@@ -357,14 +357,14 @@
   padding: 9px 20px;
   border: none;
   background: var(--sidebar);
-  color: #fdfaf4;
+  color: var(--on-strong);
 }
 
 .btn-delete-confirm {
   padding: 9px 20px;
   border: none;
   background: var(--expense);
-  color: #fff;
+  color: var(--on-strong);
 }
 
 .btn-cancel:hover {
@@ -403,8 +403,8 @@
   width: 52px;
   height: 52px;
   border-radius: 20px;
-  background: rgba(184, 64, 64, 0.09);
-  border: 1px solid rgba(184, 64, 64, 0.16);
+  background: var(--expense-soft);
+  border: 1px solid var(--expense-border);
   display: flex;
   align-items: center;
   justify-content: center;

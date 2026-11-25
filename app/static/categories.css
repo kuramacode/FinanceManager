@@ -1,20 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-:root {
-  --bg:      #f5f0e8;
-  --paper:   #fdfaf4;
-  --border:  #e0d8c8;
-  --text:    #2a2520;
-  --muted:   #9a9080;
-  --tag-bg:  #ede8de;
-  --income:  #3a7a50;
-  --expense: #b84040;
-  --sidebar: #2a2520;
-  --sidebar-muted: rgba(255,255,255,0.35);
-  --sidebar-hover: rgba(255,255,255,0.07);
-  --sidebar-active: rgba(255,255,255,0.12);
-}
-
 html { font-size: 15px; }
 
 body {
@@ -64,7 +49,7 @@ aside {
   font-family: 'Playfair Display', serif;
   font-size: 1.1rem;
   font-weight: 600;
-  color: #fdfaf4;
+  color: var(--on-strong);
   letter-spacing: 0.01em;
 }
 
@@ -96,8 +81,8 @@ nav a {
   font-weight: 500;
   transition: background 0.14s, color 0.14s;
 }
-nav a:hover  { background: var(--sidebar-hover);  color: #fdfaf4; }
-nav a.active { background: var(--sidebar-active); color: #fdfaf4; }
+nav a:hover  { background: var(--sidebar-hover);  color: var(--on-strong); }
+nav a.active { background: var(--sidebar-active); color: var(--on-strong); }
 nav a svg { width: 15px; height: 15px; flex-shrink: 0; }
 
 .sidebar-footer {
@@ -117,7 +102,7 @@ nav a svg { width: 15px; height: 15px; flex-shrink: 0; }
 .user-avatar {
   width: 32px; height: 32px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--bg), #c8bfae);
+  background: linear-gradient(135deg, var(--bg), var(--tag-bg));
   display: flex; align-items: center; justify-content: center;
   font-size: 0.72rem;
   font-weight: 700;
@@ -125,7 +110,7 @@ nav a svg { width: 15px; height: 15px; flex-shrink: 0; }
   flex-shrink: 0;
 }
 
-.user-name { font-size: 0.78rem; font-weight: 600; color: #fdfaf4; }
+.user-name { font-size: 0.78rem; font-weight: 600; color: var(--on-strong); }
 .user-role { font-size: 0.67rem; color: var(--sidebar-muted); margin-top: 1px; }
 
 .logout-button {
@@ -145,7 +130,7 @@ nav a svg { width: 15px; height: 15px; flex-shrink: 0; }
 .logout-button:hover {
   background: var(--sidebar-hover);
   border-color: rgba(255,255,255,0.24);
-  color: #fdfaf4;
+  color: var(--on-strong);
 }
 
 .logout-button svg {
@@ -207,12 +192,12 @@ main {
 }
 
 .categories-feedback.is-success {
-  border-color: rgba(58, 122, 80, 0.22);
+  border-color: var(--income-border);
   color: var(--income);
 }
 
 .categories-feedback.is-error {
-  border-color: rgba(184, 64, 64, 0.22);
+  border-color: var(--expense-border);
   color: var(--expense);
 }
 
@@ -239,7 +224,7 @@ main {
   background: none;
   font-family: 'Epilogue', sans-serif;
 }
-.filter-tab.active             { background: var(--sidebar); color: #fdfaf4; }
+.filter-tab.active             { background: var(--sidebar); color: var(--on-strong); }
 .filter-tab:hover:not(.active) { color: var(--text); background: var(--tag-bg); }
 
 /* Search */
@@ -274,7 +259,7 @@ main {
   padding: 8px 30px;
   border-radius: 9px;
   background: var(--sidebar);
-  color: #fdfaf4;
+  color: var(--on-strong);
   font-family: 'Epilogue', sans-serif;
   font-size: 0.76rem;
   font-weight: 600;
@@ -390,8 +375,8 @@ main {
   border-radius: 20px;
   flex-shrink: 0;
 }
-.cat-badge.income  { background: rgba(58,122,80,0.1);  color: var(--income); }
-.cat-badge.expense { background: rgba(184,64,64,0.1);  color: var(--expense); }
+.cat-badge.income  { background: var(--income-soft);  color: var(--income); }
+.cat-badge.expense { background: var(--expense-soft);  color: var(--expense); }
 
 /* Accent stripe on left */
 .cat-card::before {
@@ -428,7 +413,7 @@ main {
   transition: all 0.13s;
 }
 .cat-action-btn:hover              { border-color: var(--muted); color: var(--text); }
-.cat-action-btn.delete:hover       { border-color: var(--expense); color: var(--expense); background: rgba(184,64,64,0.05); }
+.cat-action-btn.delete:hover       { border-color: var(--expense); color: var(--expense); background: var(--expense-soft); }
 .cat-action-btn svg                { width: 10px; height: 10px; }
 
 /* Empty state */
@@ -450,7 +435,7 @@ main {
 ══════════════════════════════════ */
 .modal-overlay {
   position: fixed; inset: 0;
-  background: rgba(42,37,32,0.5);
+  background: var(--overlay);
   backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
@@ -591,8 +576,8 @@ main {
   transition: all 0.14s;
   color: var(--muted);
 }
-.type-btn.income.active  { background: rgba(58,122,80,0.15);  color: var(--income); }
-.type-btn.expense.active { background: rgba(184,64,64,0.15);  color: var(--expense); }
+.type-btn.income.active  { background: var(--income-soft);  color: var(--income); }
+.type-btn.expense.active { background: var(--expense-soft);  color: var(--expense); }
 .type-btn:hover:not(.active) { color: var(--text); background: var(--tag-bg); }
 
 .modal-actions {
@@ -623,7 +608,7 @@ main {
   border-radius: 8px;
   border: none;
   background: var(--sidebar);
-  color: #fdfaf4;
+  color: var(--on-strong);
   font-family: 'Epilogue', sans-serif;
   font-size: 0.76rem;
   font-weight: 600;
@@ -637,7 +622,7 @@ main {
   border-radius: 8px;
   border: none;
   background: var(--expense);
-  color: #fdfaf4;
+  color: var(--on-strong);
   font-family: 'Epilogue', sans-serif;
   font-size: 0.76rem;
   font-weight: 600;
@@ -660,8 +645,8 @@ main {
   width: 54px;
   height: 54px;
   border-radius: 15px;
-  background: rgba(184, 64, 64, 0.09);
-  border: 1px solid rgba(184, 64, 64, 0.18);
+  background: var(--expense-soft);
+  border: 1px solid var(--expense-border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -717,9 +702,9 @@ main {
 }
 
 .builtin-card .cat-builtin-badge {
-  color: #7a6a30;
-  background: rgba(180,155,60,0.10);
-  border-color: rgba(180,155,60,0.28);
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-color: var(--warning-border);
 }
 
 /* ── BUILT-IN TOGGLE (in modal) ── */
@@ -745,7 +730,7 @@ main {
   transition: all 0.14s;
   color: var(--muted);
 }
-.builtin-btn.active              { background: rgba(180,155,60,0.14); color: #7a6a30; }
+.builtin-btn.active              { background: var(--warning-soft); color: var(--warning); }
 .builtin-btn:hover:not(.active)  { color: var(--text); background: var(--tag-bg); }
 
 @media (max-width: 1080px) {

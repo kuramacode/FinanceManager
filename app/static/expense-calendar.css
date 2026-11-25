@@ -78,7 +78,7 @@ main.expense-calendar-page {
 }
 
 .layout-description {
-  background: rgba(253, 250, 244, 0.7);
+  background: var(--paper);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 16px;
@@ -87,7 +87,7 @@ main.expense-calendar-page {
 
 .layout-description.is-active {
   background: var(--paper);
-  border-color: rgba(42, 37, 32, 0.18);
+  border-color: var(--border);
   box-shadow: 0 12px 30px rgba(42, 37, 32, 0.06);
 }
 
@@ -246,47 +246,47 @@ main.expense-calendar-page {
 
 .calendar-day.is-muted {
   opacity: 0.42;
-  background: linear-gradient(180deg, rgba(237, 232, 222, 0.22), rgba(253, 250, 244, 0.8));
+  background: linear-gradient(180deg, var(--tag-bg), var(--paper));
 }
 
 .calendar-day.is-today,
 .analytics-cell.is-today,
 .minimal-cell.is-today {
-  border-color: rgba(42, 37, 32, 0.28);
-  box-shadow: inset 0 0 0 1px rgba(42, 37, 32, 0.1);
+  border-color: var(--border);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .calendar-day.is-selected,
 .analytics-cell.is-selected,
 .minimal-cell.is-selected {
-  border-color: rgba(42, 37, 32, 0.34);
+  border-color: var(--border);
   box-shadow:
-    inset 0 0 0 1px rgba(42, 37, 32, 0.12),
-    0 0 0 3px rgba(42, 37, 32, 0.06);
+    inset 0 0 0 1px var(--accent),
+    0 0 0 3px var(--accent-pale);
 }
 
 .calendar-day--soft {
-  background: linear-gradient(180deg, rgba(237, 232, 222, 0.48), rgba(253, 250, 244, 0.96));
+  background: linear-gradient(180deg, var(--tag-bg), var(--paper));
 }
 
 .calendar-day--medium {
-  background: linear-gradient(180deg, rgba(237, 232, 222, 0.82), rgba(253, 250, 244, 0.98));
+  background: linear-gradient(180deg, var(--tag-bg), var(--paper));
 }
 
 .calendar-day--strong {
-  background: linear-gradient(180deg, rgba(211, 201, 184, 0.85), rgba(253, 250, 244, 0.98));
+  background: linear-gradient(180deg, var(--warning-soft), var(--paper));
 }
 
 .calendar-day--peak {
-  background: linear-gradient(180deg, rgba(200, 176, 140, 0.88), rgba(253, 250, 244, 0.98));
+  background: linear-gradient(180deg, var(--warning-soft), var(--paper));
 }
 
 .calendar-day.has-planned {
-  box-shadow: inset 0 0 0 1px rgba(162, 142, 111, 0.12);
+  box-shadow: inset 0 0 0 1px var(--warning-border);
 }
 
 .calendar-day.is-planned-only {
-  background: linear-gradient(180deg, rgba(248, 244, 236, 0.98), rgba(241, 235, 224, 0.96));
+  background: linear-gradient(180deg, var(--paper), var(--tag-bg));
   border-style: dashed;
 }
 
@@ -327,9 +327,9 @@ main.expense-calendar-page {
   min-height: 20px;
   padding: 0 7px;
   border-radius: 999px;
-  border: 1px dashed rgba(122, 106, 80, 0.4);
-  background: rgba(253, 250, 244, 0.82);
-  color: #7c6950;
+  border: 1px dashed var(--input-border);
+  background: var(--paper);
+  color: var(--muted);
   font-size: 0.54rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -341,7 +341,7 @@ main.expense-calendar-page {
 .planned-marker--soft {
   min-height: 18px;
   padding: 0 6px;
-  background: rgba(237, 232, 222, 0.8);
+  background: var(--tag-bg);
 }
 
 .planned-marker--compact {
@@ -401,7 +401,7 @@ main.expense-calendar-page {
 .calendar-day-trigger:focus-visible,
 .analytics-cell-trigger:focus-visible,
 .minimal-cell-trigger:focus-visible {
-  outline: 2px solid rgba(42, 37, 32, 0.28);
+  outline: 2px solid var(--border);
   outline-offset: 3px;
 }
 
@@ -420,8 +420,8 @@ main.expense-calendar-page {
   min-width: 0;
   padding: 6px 8px;
   border-radius: 10px;
-  border: 1px solid rgba(224, 216, 200, 0.92);
-  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid var(--border);
+  background: var(--paper);
 }
 
 .day-card-category--compact {
@@ -477,8 +477,8 @@ main.expense-calendar-page {
   min-height: 18px;
   padding: 0 7px;
   border-radius: 999px;
-  border: 1px solid rgba(212, 203, 188, 0.92);
-  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid var(--border);
+  background: var(--paper);
   color: var(--muted);
   font-size: 0.54rem;
   font-weight: 700;
@@ -488,18 +488,18 @@ main.expense-calendar-page {
 
 .day-state-pill--planned {
   border-style: dashed;
-  color: #7c6950;
-  background: rgba(247, 241, 231, 0.92);
+  color: var(--muted);
+  background: var(--paper);
 }
 
 .day-state-pill--recurring {
-  color: #5f6b55;
-  background: rgba(232, 236, 228, 0.9);
+  color: var(--income);
+  background: var(--tag-bg);
 }
 
 .day-state-pill--overdue {
-  color: #8a5e50;
-  background: rgba(244, 230, 225, 0.92);
+  color: var(--expense);
+  background: var(--tag-bg);
 }
 
 .day-state-pill--more {
@@ -514,7 +514,7 @@ main.expense-calendar-page {
   width: 100%;
   padding: 4px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--paper);
   border: 1px solid var(--border);
   font-size: 0.62rem;
   color: var(--text);
@@ -523,7 +523,7 @@ main.expense-calendar-page {
 }
 
 .calendar-day-tag--planned {
-  background: rgba(247, 241, 231, 0.86);
+  background: var(--paper);
   border-style: dashed;
 }
 
@@ -540,15 +540,15 @@ main.expense-calendar-page {
 
 .calendar-day-preview {
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.54);
-  border: 1px solid rgba(224, 216, 200, 0.9);
+  background: var(--paper);
+  border: 1px solid var(--border);
   padding: 9px 10px;
   min-width: 0;
 }
 
 .planned-expense {
   border-style: dashed;
-  background: rgba(248, 244, 236, 0.96);
+  background: var(--paper);
 }
 
 .calendar-day-preview-row {
@@ -692,7 +692,7 @@ main.expense-calendar-page {
 
 .planned-item--planned {
   border-style: dashed;
-  background: linear-gradient(180deg, rgba(247, 241, 231, 0.96), rgba(245, 240, 232, 0.98));
+  background: var(--paper);
 }
 
 .planned-item-title,
@@ -745,14 +745,14 @@ main.expense-calendar-page {
 .weekly-track {
   height: 8px;
   border-radius: 999px;
-  background: #e7dfd1;
+  background: var(--tag-bg);
   overflow: hidden;
 }
 
 .weekly-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--sidebar), #6f6558);
+  background: linear-gradient(90deg, var(--sidebar), var(--muted));
 }
 
 .stream-item-side {
@@ -768,9 +768,9 @@ main.expense-calendar-page {
   text-align: center;
   font-size: 0.76rem;
   color: var(--muted);
-  border: 1px dashed #d7cebe;
+  border: 1px dashed var(--input-border);
   border-radius: 14px;
-  background: rgba(253, 250, 244, 0.62);
+  background: var(--paper);
   padding: 16px;
 }
 
@@ -795,21 +795,23 @@ main.expense-calendar-page {
 }
 
 .analytics-cell--soft {
-  background: rgba(232, 224, 210, 0.55);
+  background: var(--tag-bg);
 }
 
 .analytics-cell--medium {
-  background: rgba(217, 205, 183, 0.7);
+  background: var(--warning-soft);
 }
 
 .analytics-cell--strong {
-  background: rgba(200, 176, 140, 0.76);
+  background: var(--warning-border);
 }
 
 .analytics-cell--peak {
-  background: rgba(176, 144, 102, 0.85);
-  color: #1f1a14;
+  background: var(--warning);
+  color: var(--paper);
 }
+
+.analytics-cell--peak .analytics-cell-planned { color: inherit; }
 
 .analytics-cell.has-planned {
   border-style: dashed;
@@ -817,7 +819,7 @@ main.expense-calendar-page {
 
 .analytics-cell.is-planned-only,
 .minimal-cell.is-planned-only {
-  background: linear-gradient(180deg, rgba(248, 244, 236, 0.98), rgba(241, 235, 224, 0.96));
+  background: linear-gradient(180deg, var(--paper), var(--tag-bg));
 }
 
 .analytics-cell-day {
@@ -873,7 +875,7 @@ main.expense-calendar-page {
   height: 22px;
   border-radius: 999px;
   padding: 0 7px;
-  background: rgba(255, 255, 255, 0.62);
+  background: var(--paper);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -934,8 +936,8 @@ main.expense-calendar-page {
 .minimal-cell {
   min-height: 104px;
   border-radius: 18px;
-  border: 1px solid rgba(224, 216, 200, 0.9);
-  background: linear-gradient(180deg, rgba(253, 250, 244, 0.98), rgba(245, 240, 232, 0.96));
+  border: 1px solid var(--border);
+  background: var(--paper);
   display: block;
   padding: 10px 8px;
   overflow: hidden;
@@ -967,15 +969,15 @@ main.expense-calendar-page {
   width: 12px;
   height: 12px;
   border-radius: 999px;
-  background: #e6ddce;
+  background: var(--tag-bg);
 }
 
 .minimal-cell-dot--soft {
-  background: #d9c9b3;
+  background: var(--input-border);
 }
 
 .minimal-cell-dot--medium {
-  background: #bfa27d;
+  background: var(--muted);
 }
 
 .minimal-cell-dot--strong,
@@ -996,7 +998,7 @@ main.expense-calendar-page {
 }
 
 .minimal-cell-sub--planned {
-  color: #7c6950;
+  color: var(--muted);
 }
 
 .focus-item-note {
@@ -1121,7 +1123,7 @@ body.expense-calendar-modal-open {
 }
 
 .expense-day-summary-card--planned {
-  background: rgba(247, 241, 231, 0.94);
+  background: var(--paper);
   border-style: dashed;
 }
 
@@ -1146,9 +1148,9 @@ body.expense-calendar-modal-open {
   align-items: center;
   justify-content: center;
   min-height: 96px;
-  border: 1px dashed #d7cebe;
+  border: 1px dashed var(--input-border);
   border-radius: 14px;
-  background: rgba(253, 250, 244, 0.62);
+  background: var(--paper);
   padding: 16px;
   text-align: center;
   font-size: 0.76rem;
@@ -1193,7 +1195,7 @@ body.expense-calendar-modal-open {
 }
 
 .expense-day-detail-item--planned {
-  background: rgba(247, 241, 231, 0.94);
+  background: var(--paper);
   border-style: dashed;
 }
 

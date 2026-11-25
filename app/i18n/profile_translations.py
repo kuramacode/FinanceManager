@@ -1,5 +1,12 @@
 """Profile keys merged into the application's existing EN/UK catalogs."""
 COPY = {
+ 'settings': ('Account settings', 'Налаштування профілю'),
+ 'personal_details': ('Personal details', 'Особисті дані'),
+ 'regional_settings': ('Region & date format', 'Регіон і формат дати'),
+ 'theme_hint': ('Preview your theme instantly. Save changes to keep it across devices.', 'Перегляньте тему одразу. Збережіть зміни, щоб застосувати її на всіх пристроях.'),
+ 'danger_zone': ('Danger zone', 'Небезпечні дії'),
+ 'unsaved_status': ('You have unsaved changes', 'Є незбережені зміни'),
+ 'save_failed': ('Not saved — check the form', 'Не збережено — перевірте форму'),
  'title': ('Your account', 'Ваш обліковий запис'),
  'subtitle': ('A little more you. A clearer view of your money.', 'Ваші дані, ваші звички, ваші фінанси.'),
  'overview': ('Overview', 'Огляд'), 'personal': ('Personal information', 'Особиста інформація'),
