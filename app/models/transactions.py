@@ -2,6 +2,8 @@ from . import db
 
 class Transactions(db.Model):
     __tablename__ = "transactions"
+    __table_args__ = (db.Index('ix_transactions_user_date', 'user_id', 'date'),
+                      db.Index('ix_transactions_user_account', 'user_id', 'account_id'))
     id = db.Column(db.Integer, primary_key=True) # Визначення стовпця id як цілого числа, який є первинним ключем    
     amount = db.Column(db.Numeric(12, 2), nullable=False) # Визначення стовпця amount як числа з плаваючою точкою, який не допускає null
     date = db.Column(db.DateTime, nullable=False) # Визначення стовпця date як даты та времени, который не допускает null

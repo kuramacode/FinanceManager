@@ -326,7 +326,7 @@ class ProfileMigrationTests(unittest.TestCase):
             command.upgrade(config,'head')
             engine=create_engine(uri)
             with engine.connect() as connection:
-                self.assertEqual(connection.execute(text('SELECT version_num FROM alembic_version')).scalar(),'0002_profile')
+                self.assertEqual(connection.execute(text('SELECT version_num FROM alembic_version')).scalar(),'0003_dashboard')
             engine.dispose()
 
 

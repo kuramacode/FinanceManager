@@ -94,6 +94,9 @@ def create_app(config_overrides=None):
     from app.api.ai.ai import _ai
     from app.profile.routes import profile
     app.register_blueprint(profile)
+    from app.dashboard.routes import dashboard_api, register_dashboard_cache
+    app.register_blueprint(dashboard_api)
+    register_dashboard_cache(app)
     app.register_blueprint(_api, url_prefix="/api")
     app.register_blueprint(_ai)
     for br in blueprints:

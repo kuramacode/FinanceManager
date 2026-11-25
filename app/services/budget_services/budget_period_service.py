@@ -19,9 +19,9 @@ def _today():
     return date.today()
 
 
-def get_current_period(budget):
+def get_current_period(budget, as_of=None):
     """Повертає дані у функції `get_current_period`."""
-    today = _today()
+    today = as_of or _today()
 
     start_date = _coerce_date(budget.get("start_date"))
     end_date = _coerce_date(budget.get("end_date"))

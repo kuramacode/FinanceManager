@@ -764,3 +764,6 @@ main.analytics-page {
     height: 200px;
   }
 }
+/* Entry point to the server-persisted analytics workspace. */
+.workspace-upgrade-link { position:fixed; right:24px; top:14px; z-index:110; padding:8px 12px; border:1px solid var(--border); border-radius:4px; background:var(--paper); color:var(--text); font:11px system-ui,sans-serif; text-decoration:none; }
+@media(max-width:900px) { .workspace-upgrade-link { position:absolute; top:76px; right:20px; z-index:1; } }

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block head %}
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('dashboard.title') }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}">
+{% endblock %}
+{% block body %}
+<main class="workspace" id="workspace">
+  <header class="ws-heading">
+    <div><p class="ws-eyebrow">LEDGER / {{ t('nav.dashboard') }}</p><h1>{{ t('workspace.heading') }}</h1><p class="ws-subtitle">{{ t('workspace.subtitle') }}</p></div>
+    <div class="ws-actions"><a class="ws-button" href="{{ url_for('transactions.transactions') }}">{{ t('dashboard.add_transaction') }}</a><button class="ws-button ws-primary" id="ws-edit" disabled>{{ t('workspace.edit') }}</button></div>
+  </header>
+  <nav class="ws-profile-bar" aria-label="{{ t('workspace.workspaces') }}">
+    <label>{{ t('workspace.workspace') }} <select id="ws-layout" disabled></select></label>
+    <button class="ws-button" id="ws-manage" disabled>{{ t('workspace.manage') }}</button>
+    <span id="ws-default-badge" class="ws-muted"></span>
+    <span class="ws-spacer"></span><button class="ws-button" id="ws-refresh">{{ t('workspace.refresh') }}</button>
+    <a href="{{ url_for('dashboard.dashboard', view='classic') }}" class="ws-muted">{{ t('workspace.classic') }}</a>
+  </nav>
+  <div id="ws-filters" class="ws-filters"></div>
+  {% if balance is none %}<p class="ws-muted" role="status">{{ t('profile.rates_missing') }}</p>{% endif %}
+  <div id="ws-editor" class="ws-editor" hidden>
+    <span>{{ t('workspace.edit_hint') }}</span><div class="ws-actions">
+      <button class="ws-button" id="ws-add">{{ t('workspace.add') }}</button>
+      <button class="ws-button" id="ws-undo">{{ t('workspace.undo') }}</button>
+      <button class="ws-button" id="ws-redo">{{ t('workspace.redo') }}</button>
+      <button class="ws-button" id="ws-reset">{{ t('workspace.reset') }}</button>
+      <button class="ws-button" id="ws-cancel">{{ t('workspace.cancel') }}</button>
+      <button class="ws-button ws-primary" id="ws-save">{{ t('workspace.save') }}</button>
+    </div>
+  </div>
+  <p id="ws-status" class="ws-status" role="status" aria-live="polite">{{ t('workspace.loading') }}</p>
+  <div id="ws-grid" class="ws-grid" aria-label="{{ t('workspace.widgets') }}"></div>
+  <div id="ws-hidden" class="ws-hidden" hidden></div>
+  <details class="ws-method"><summary>{{ t('workspace.method') }}</summary>
+    <p>{{ t('workspace.method_text') }}</p><p>{{ t('workspace.method_limits') }}</p>
+  </details>
+  <details class="ws-month"><summary>{{ t('dashboard.month_state.title') }} · {{ t('workspace.current_month') }}</summary>
+    <section id="monthStatePanel" class="month-state-panel" data-endpoint="{{ url_for('api.get_month_state') }}">
+      <span id="monthStateBadge"></span><div id="monthStateContent">{{ t('dashboard.month_state.loading') }}</div>
+    </section>
+  </details>
+  <noscript><p>{{ t('workspace.javascript') }} <a href="{{ url_for('dashboard.dashboard', view='classic') }}">{{ t('workspace.classic') }}</a></p></noscript>
+</main>
+<dialog id="ws-dialog" class="ws-dialog" aria-labelledby="ws-dialog-title">
+  <header><h2 id="ws-dialog-title"></h2><button class="ws-button" id="ws-dialog-close" aria-label="{{ t('workspace.close') }}">×</button></header>
+  <div id="ws-dialog-body"></div>
+</dialog>
+<script id="ws-translations" type="application/json">{{ workspace_messages|tojson }}</script>
+<script src="{{ url_for('static', filename='vendor/echarts-5.6.0.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='scripts/workspace-model.js') }}" defer></script>
+<script src="{{ url_for('static', filename='scripts/workspace-charts.js') }}" defer></script>
+<script src="{{ url_for('static', filename='scripts/workspace.js') }}" defer></script>
+<script src="{{ url_for('static', filename='scripts/dashboard-month-state.js') }}" defer></script>
+{% endblock %}

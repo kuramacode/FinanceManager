@@ -3,6 +3,7 @@ from flask_sqlalchemy import SQLAlchemy
 db = SQLAlchemy()
 
 from .profile import SecurityEvent, UserSession
+from .dashboard import DashboardLayout, DashboardPreferences
 
 from .accounts import Accounts
 from .budget_categories import BudgetCategory
@@ -16,6 +17,8 @@ from .user import User
 
 __all__ = [
     "db",
+    "DashboardLayout",
+    "DashboardPreferences",
     "Accounts",
     "Budget",
     "BudgetCategory",

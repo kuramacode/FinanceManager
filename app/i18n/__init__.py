@@ -14,6 +14,9 @@ from app.i18n.translations import (
     TRANSLATIONS,
 )
 from app.i18n.profile_translations import PROFILE_TRANSLATIONS
+from app.i18n.workspace_translations import WORKSPACE_TRANSLATIONS
+for _language, _catalog in WORKSPACE_TRANSLATIONS.items():
+    TRANSLATIONS[_language]['workspace'] = _catalog
 for _language, _catalog in PROFILE_TRANSLATIONS.items():
     TRANSLATIONS[_language]['profile'] = _catalog
     TRANSLATIONS[_language]['periods']['financial_month'] = _catalog['financial_period']

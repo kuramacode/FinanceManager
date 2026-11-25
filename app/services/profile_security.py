@@ -23,6 +23,11 @@ def record_event(user_id, kind):
 
 
 def start_session(user):
+    from app.models import DashboardPreferences, DashboardLayout
+    dashboard_preferences = db.session.get(DashboardPreferences, user.id)
+    if dashboard_preferences and DashboardLayout.query.filter_by(
+            id=dashboard_preferences.default_layout_id, user_id=user.id).first():
+        dashboard_preferences.active_layout_id = dashboard_preferences.default_layout_id
     token = secrets.token_urlsafe(32)
     session['_ledger_session'] = token
     session['_csrf_token'] = secrets.token_urlsafe(32)

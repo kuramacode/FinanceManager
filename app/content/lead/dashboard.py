@@ -101,9 +101,11 @@ def dashboard():
     active_budgets = [budget for budget in budgets if budget.get("is_active")]
     savings_rate = round((balance / income_sum) * 100) if income_sum and balance is not None else 0
     dashboard_insights = _build_dashboard_insights(balance, income_sum, budgets, transactions) if balance is not None else []
+    from app.i18n import get_current_language
+    from app.i18n.workspace_translations import WORKSPACE_MESSAGES_UK
 
     return render_template(
-        "dashboard.html",
+        "dashboard.html" if request.args.get('view') == 'classic' or request.args.get('period') else "dashboard-workspace.html",
         username=get_username(),
         transactions=transactions,
         income_sum=income_sum,
@@ -120,4 +122,5 @@ def dashboard():
         period=period,
         period_options=PERIOD_OPTIONS,
         active_page="dashboard",
+        workspace_messages=WORKSPACE_MESSAGES_UK if get_current_language() == 'uk' else {},
     )

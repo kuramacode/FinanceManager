@@ -159,6 +159,7 @@ def overview(user):
 
 
 def export_account(user):
+    from app.models import DashboardLayout, DashboardPreferences
     def rows(model):
         return [{c.name: (str(getattr(row, c.name)) if isinstance(getattr(row, c.name), Decimal)
                          else getattr(row, c.name).isoformat() if hasattr(getattr(row, c.name), 'isoformat')
@@ -168,6 +169,10 @@ def export_account(user):
     category_ids = [row.id for row in Categories.query.filter_by(user_id=user.id)]
     return {'schema_version': 1, 'exported_at': datetime.utcnow().isoformat() + 'Z',
             'profile': serialize_user(user), 'accounts': rows(Accounts), 'transactions': rows(Transactions),
+            'dashboard_layouts': rows(DashboardLayout),
+            'dashboard_preferences': ({'active_layout_id': dashboard_preferences.active_layout_id,
+                                       'default_layout_id': dashboard_preferences.default_layout_id}
+                                      if (dashboard_preferences := db.session.get(DashboardPreferences, user.id)) else {}),
             'categories': rows(Categories), 'budgets': rows(Budget), 'planned_expenses': rows(PlannedExpense),
             'budget_categories': [{'budget_id': row.budget_id, 'category_id': row.category_id}
                                   for row in BudgetCategory.query.filter(BudgetCategory.budget_id.in_(budget_ids),
@@ -191,10 +196,11 @@ def export_csv(user):
 
 
 def delete_account(user):
+    from app.models import DashboardLayout, DashboardPreferences
     uid = user.id
     budgets = db.select(Budget.id).where(Budget.user_id == uid)
     BudgetCategory.query.filter(BudgetCategory.budget_id.in_(budgets)).delete(synchronize_session=False)
     # Child-first deletes keep shared currency/rate dictionaries and other accounts intact.
-    for model in (Transactions, PlannedExpense, Budget, Accounts, Categories, UserSession, SecurityEvent):
+    for model in (DashboardPreferences, DashboardLayout, Transactions, PlannedExpense, Budget, Accounts, Categories, UserSession, SecurityEvent):
         model.query.filter_by(user_id=uid).delete(synchronize_session=False)
     db.session.execute(db.delete(User).where(User.id == uid))
