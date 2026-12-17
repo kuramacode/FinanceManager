@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 import sys; import os
 
 from app.utils.database import sqlite_db_path
@@ -23,34 +24,29 @@ def _period_clause(start=None, end=None) -> tuple[str, list]:
     return clause, params
 
 
-def get_sum_income(userId, start=None, end=None):
-    """Повертає суму доходів користувача."""
-    with sqlite3.connect(_db_path()) as database: 
-        cur = database.cursor()
-        period_clause, period_params = _period_clause(start, end)
-        cur.execute( # Виконання SQL-запиту для отримання суми доходів (типу 'income') для конкретного користувача, використовуючи COALESCE для обробки випадків, коли сума може бути NULL
-            f'''SELECT COALESCE(SUM(amount), 0) FROM transactions
-               WHERE user_id = ? AND type = ?{period_clause}''',
-            (userId, 'income', *period_params),
-        )
-        return abs(cur.fetchone()[0]) # Повертає абсолютне значення суми доходів, отриманої з бази даних, щоб забезпечити позитивне значення навіть якщо сума була від'ємною (хоча для доходів це не повинно бути так)
+def _sum_transactions(user_id, kind, start=None, end=None, currency=None):
+    from app.models import Transactions, User, db
+    from app.services.financial_summary import converted_total
+    from app.services.preferences_service import get_preferences
+    target = currency or get_preferences(db.session.get(User, user_id))['primary_currency']
+    query = Transactions.query.filter_by(user_id=user_id, type=kind)
+    if start is not None:
+        query = query.filter(Transactions.date >= start)
+    if end is not None:
+        query = query.filter(Transactions.date < end)
+    return converted_total([(abs(row.amount), row.currency_code) for row in query], target)
 
 
-def get_sum_expense(userId, start=None, end=None):
-    """Повертає суму витрат користувача."""
-    with sqlite3.connect(_db_path()) as database:
-        cur = database.cursor()
-        period_clause, period_params = _period_clause(start, end)
-        cur.execute(
-            f'''SELECT COALESCE(SUM(amount), 0) FROM transactions
-               WHERE user_id = ? AND type = ?{period_clause}''',
-            (userId, 'expense', *period_params),
-        )
-        return abs(cur.fetchone()[0])
+def get_sum_income(userId, start=None, end=None, currency=None):
+    return _sum_transactions(userId, 'income', start, end, currency)
+
+
+def get_sum_expense(userId, start=None, end=None, currency=None):
+    return _sum_transactions(userId, 'expense', start, end, currency)
 
 def get_last_transactions(userId, start=None, end=None):
     """Повертає останні транзакції користувача."""
-    with sqlite3.connect(_db_path()) as database:
+    with closing(sqlite3.connect(_db_path())) as database:
         database.row_factory = sqlite3.Row
         cur = database.cursor()
         period_clause, period_params = _period_clause(start, end)

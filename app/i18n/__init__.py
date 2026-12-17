@@ -13,6 +13,13 @@ from app.i18n.translations import (
     SUPPORTED_LANGUAGES,
     TRANSLATIONS,
 )
+from app.i18n.profile_translations import PROFILE_TRANSLATIONS
+from app.i18n.workspace_translations import WORKSPACE_TRANSLATIONS
+for _language, _catalog in WORKSPACE_TRANSLATIONS.items():
+    TRANSLATIONS[_language]['workspace'] = _catalog
+for _language, _catalog in PROFILE_TRANSLATIONS.items():
+    TRANSLATIONS[_language]['profile'] = _catalog
+    TRANSLATIONS[_language]['periods']['financial_month'] = _catalog['financial_period']
 
 _MONTHS = {
     "en": {
@@ -74,6 +81,10 @@ def get_current_language() -> str:
     header_language = normalize_language(request.headers.get("X-Ledger-Language"))
     if header_language:
         return header_language
+
+    from flask_login import current_user
+    if current_user.is_authenticated and (current_user.preferences or {}).get('language'):
+        return current_user.preferences['language']
 
     cookie_language = normalize_language(request.cookies.get(LANGUAGE_COOKIE_NAME))
     if cookie_language:

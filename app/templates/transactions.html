@@ -43,7 +43,7 @@
       padding: 12px 16px;
       border-radius: 9px;
       background: var(--sidebar);
-      color: #fdfaf4;
+      color: var(--on-strong);
       font-family: "Epilogue", sans-serif;
       font-size: 0.76rem;
       font-weight: 600;
@@ -61,6 +61,63 @@
     .btn-add-tx svg {
       width: 12px;
       height: 12px;
+    }
+
+    .btn-import-tx {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: var(--paper);
+      color: var(--text);
+      font-family: "Epilogue", sans-serif;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.15s;
+    }
+
+    .btn-import-tx:hover {
+      border-color: var(--muted);
+      background: var(--tag-bg);
+      transform: translateY(-1px);
+    }
+
+    .btn-import-tx svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .csv-format-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      padding: 12px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .csv-format-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .csv-format-copy,
+    .csv-format-sample {
+      font-size: 0.72rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .csv-format-sample {
+      color: var(--text);
+      overflow-wrap: anywhere;
     }
 
     .transactions-summary {
@@ -153,18 +210,41 @@
       flex-shrink: 0;
     }
 
-    .toolbar-chip {
+    .toolbar-field {
       display: inline-flex;
       align-items: center;
       min-height: 38px;
-      padding: 0 14px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--paper);
+      padding: 0 11px;
+      min-width: 160px;
+    }
+
+    .toolbar-select {
+      width: 100%;
+      border: none;
+      background: transparent;
       color: var(--text);
+      font-family: "Epilogue", sans-serif;
       font-size: 0.72rem;
       font-weight: 600;
       letter-spacing: 0.03em;
+      outline: none;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .tx-table {
@@ -273,20 +353,20 @@
 
     .tx-status.income {
       color: var(--income);
-      border-color: rgba(58, 122, 80, 0.18);
-      background: rgba(58, 122, 80, 0.08);
+      border-color: var(--income-border);
+      background: var(--income-soft);
     }
 
     .tx-status.expense {
       color: var(--expense);
-      border-color: rgba(184, 64, 64, 0.16);
-      background: rgba(184, 64, 64, 0.09);
+      border-color: var(--expense-border);
+      background: var(--expense-soft);
     }
 
     .tx-status.transfer {
-      color: #476e87;
-      border-color: rgba(71, 110, 135, 0.16);
-      background: rgba(71, 110, 135, 0.09);
+      color: var(--info);
+      border-color: var(--info-border);
+      background: var(--info-soft);
     }
 
     .tx-amount-cell {
@@ -307,6 +387,10 @@
       justify-content: flex-end;
       gap: 6px;
       margin-left: 0;
+    }
+
+    .tx-cell {
+      min-width: 0;
     }
 
     .tx-action-btn {
@@ -332,7 +416,7 @@
 
     .tx-action-btn.danger:hover {
       color: var(--expense);
-      border-color: rgba(184, 64, 64, 0.24);
+      border-color: var(--expense-border);
     }
 
     .tx-action-btn svg {
@@ -387,15 +471,6 @@
     }
 
     @media (max-width: 900px) {
-      aside {
-        display: none;
-      }
-
-      main {
-        padding: 28px 20px;
-        max-width: 100%;
-      }
-
       .transactions-summary {
         grid-template-columns: 1fr;
       }
@@ -406,20 +481,76 @@
 
       .toolbar-right {
         width: 100%;
-        justify-content: space-between;
+        justify-content: stretch;
+        gap: 8px;
       }
 
+      .search-wrap,
+      .toolbar-field,
+      .btn-import-tx,
+      .btn-add-tx,
       .date-range-form,
-      .date-range {
+      .date-range,
+      .panel-actions {
         width: 100%;
       }
 
-      .transactions-panel {
-        overflow-x: auto;
+      .tx-row.header {
+        display: none;
       }
 
       .tx-row {
-        min-width: 980px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 16px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--paper);
+        margin-top: 12px;
+      }
+
+      .tx-row:not(.header) > div::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 6px;
+        font-size: 0.6rem;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .tx-main,
+      .tx-actions {
+        grid-column: 1 / -1;
+      }
+
+      .tx-main {
+        align-items: flex-start;
+      }
+
+      .tx-main::before,
+      .tx-actions::before {
+        margin-bottom: 10px;
+      }
+
+      .tx-main-title {
+        white-space: normal;
+      }
+
+      .tx-amount-cell {
+        justify-self: start;
+        text-align: left;
+      }
+
+      .tx-actions {
+        justify-content: flex-start;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+      }
+
+      .transactions-panel {
+        overflow: visible;
       }
     }
   </style>
@@ -445,19 +576,19 @@
 
       <div class="card green">
         <div class="card-label">{{ t("common.types.income") }}</div>
-        <div class="card-value">+{{ "%.2f"|format(summary.income_total) }}</div>
+        <div class="card-value">{{ summary.income_total|money }}</div>
         <div class="card-sub">{{ t("transactions.income_sub") }}</div>
       </div>
 
       <div class="card red">
         <div class="card-label">{{ t("common.types.expenses") }}</div>
-        <div class="card-value">-{{ "%.2f"|format(summary.expense_total) }}</div>
+        <div class="card-value">{{ summary.expense_total|money }}</div>
         <div class="card-sub">{{ t("transactions.expenses_sub") }}</div>
       </div>
 
       <div class="card neutral">
         <div class="card-label">{{ t("transactions.net_result") }}</div>
-        <div class="card-value">{% if summary.net_total >= 0 %}+{% endif %}{{ "%.2f"|format(summary.net_total) }}</div>
+        <div class="card-value">{{ summary.net_total|money }}</div>
         <div class="card-sub">{{ t("transactions.net_result_sub") }}</div>
       </div>
     </section>
@@ -479,7 +610,30 @@
           <input id="transactionSearch" type="text" placeholder="{{ t('transactions.search_placeholder') }}" autocomplete="off" />
         </div>
 
-        <span class="toolbar-chip">{{ t("transactions.newest_first") }}</span>
+        <label class="toolbar-field" for="transactionCategoryFilter">
+          <span class="sr-only">{{ t("common.fields.category") }}</span>
+          <select class="toolbar-select" id="transactionCategoryFilter" aria-label="{{ t('common.fields.category') }}">
+            <option value="all">{{ t("common.fields.category") }}: {{ t("common.types.all") }}</option>
+          </select>
+        </label>
+
+        <label class="toolbar-field" for="transactionSort">
+          <span class="sr-only">Sort transactions</span>
+          <select class="toolbar-select" id="transactionSort" aria-label="Sort transactions">
+            <option value="newest">{{ t("transactions.newest_first") }}</option>
+            <option value="oldest">Oldest first</option>
+            <option value="amount_desc">Highest amount</option>
+            <option value="amount_asc">Lowest amount</option>
+          </select>
+        </label>
+
+        <button class="btn-import-tx" id="openTransactionImportModal" type="button">
+          <svg viewBox="0 0 15 15" fill="none">
+            <path d="M7.5 2v7M4.8 6.4l2.7 2.7 2.7-2.7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M3 11.5h9" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+          </svg>
+          {{ t("transactions.import_csv") }}
+        </button>
 
         <button class="btn-add-tx" id="openTransactionModal" type="button">
           <svg viewBox="0 0 12 12" fill="none">
@@ -568,6 +722,7 @@
       </div>
 
       <form class="modal-body" id="transactionForm" method="post" action="{{ url_for('transactions.transactions') }}" autocomplete="off">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" id="transactionFormAction" name="action" value="create" />
         <input type="hidden" id="transactionId" name="transaction_id" value="" />
         <input type="hidden" id="transactionReturnFilter" name="return_filter" value="{{ initial_filter }}" />
@@ -674,9 +829,56 @@
     </div>
   </div>
 
+  <div class="modal-overlay" id="transactionImportModal" role="dialog" aria-modal="true" aria-labelledby="transactionImportTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="transactionImportTitle">{{ t("transactions.import_csv_title") }}</div>
+          <div class="modal-subtitle">{{ t("transactions.import_csv_subtitle") }}</div>
+        </div>
+        <button type="button" class="modal-close" data-close="transactionImportModal" aria-label="{{ t('transactions.import_close') }}">
+          <svg viewBox="0 0 12 12" fill="none">
+            <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <form class="modal-body" id="transactionImportForm" method="post" action="{{ url_for('transactions.transactions') }}" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="import_csv" />
+        <input type="hidden" id="transactionImportReturnFilter" name="return_filter" value="{{ initial_filter }}" />
+        <input type="hidden" name="return_period" value="{{ period.key }}" />
+        <input type="hidden" name="return_start" value="{{ period.start_value }}" />
+        <input type="hidden" name="return_end" value="{{ period.end_value }}" />
+
+        <div class="modal-section-title">{{ t("transactions.import_csv_format") }}</div>
+        <div class="csv-format-box">
+          <div class="csv-format-title">{{ t("transactions.import_columns") }}</div>
+          <div class="csv-format-copy">{{ t("transactions.import_csv_format_copy") }}</div>
+          <code class="csv-format-sample">{{ t("transactions.import_csv_sample") }}</code>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="transactionCsvFile">{{ t("transactions.import_file") }} <span>*</span></label>
+          <input class="form-input" id="transactionCsvFile" name="csv_file" type="file" accept=".csv,text/csv" required />
+        </div>
+
+        <div class="tx-form-hint">
+          {{ t("transactions.import_file_hint") }}
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" data-close="transactionImportModal">{{ t("common.buttons.cancel") }}</button>
+          <button type="submit" class="btn-submit">{{ t("transactions.import_submit") }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="transactionDeleteModal" role="dialog" aria-modal="true" aria-labelledby="transactionDeleteTitle">
     <div class="modal tx-delete-modal">
       <form class="delete-form" id="transactionDeleteForm" method="post" action="{{ url_for('transactions.transactions') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="action" value="delete" />
         <input type="hidden" name="transaction_id" id="deleteTransactionId" value="" />
         <input type="hidden" name="return_filter" id="deleteTransactionReturnFilter" value="{{ initial_filter }}" />

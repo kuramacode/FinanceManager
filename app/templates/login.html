@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  {% include "partials/preferences_head.html" %}
 </head>
 <body>
   <div class="panel-left">
@@ -32,6 +33,7 @@
       <a href="{{ url_for('register.register') }}" class="auth-inline-link">{{ t("auth.dont_have_account") }}</a>
 
       <form class="form" action="{{ url_for('auth.login') }}" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="field">
           <label for="username">{{ t("common.fields.username") }}</label>
           <input

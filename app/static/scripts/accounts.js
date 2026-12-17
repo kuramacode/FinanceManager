@@ -11,10 +11,22 @@ let accounts = [];
 let activeFilter = 'all';
 let searchQuery   = '';
 const UI_LOCALE = window.ledgerI18n?.locale || 'en-US';
+const IS_UK_LOCALE = UI_LOCALE.toLowerCase().startsWith('uk');
 
 function tr(key, replacements = {}, fallback = '') {
   return window.ledgerI18n?.t(key, replacements, fallback) || fallback || key;
 }
+
+function notify(message, type = 'info') {
+  window.ledgerUI?.showToast(message, type);
+}
+
+const DEFAULT_COPY = {
+  name_required: IS_UK_LOCALE ? "Назва рахунку обов'язкова." : 'Account name is required.',
+  created: IS_UK_LOCALE ? 'Рахунок створено.' : 'Account created successfully.',
+  updated: IS_UK_LOCALE ? 'Рахунок оновлено.' : 'Account updated successfully.',
+  deleted: IS_UK_LOCALE ? 'Рахунок видалено.' : 'Account deleted successfully.',
+};
 
 // ── EMOJI STATE ──────────────────────────────────────────────
 let selectedAddEmoji  = '💳';
@@ -56,7 +68,7 @@ async function loadAccounts() {
     renderCards();
   } catch (err) {
     console.error('Failed to load accounts:', err);
-    alert(tr('accounts.load_failed', { message: err.message }, `Failed to load accounts: ${err.message}`));
+    notify(tr('accounts.load_failed', { message: err.message }, `Failed to load accounts: ${err.message}`), 'error');
   }
 }
 
@@ -98,14 +110,7 @@ function currencySymbol(code) {
 }
 
 function fmtBalance(balance, code) {
-  const sym = currencySymbol(code);
-  const abs = Math.abs(balance).toLocaleString(UI_LOCALE, {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2
-  });
-  const known = ['UAH', 'USD', 'EUR', 'GBP'];
-  if (known.includes(code)) return `${balance < 0 ? '-' : ''}${sym}${abs}`;
-  return `${balance < 0 ? '-' : ''}${abs} ${code}`;
+  return window.ledgerFormat.money(balance, code);
 }
 
 function statusBadgeClass(status) {
@@ -154,17 +159,17 @@ function updateSummary() {
   const activeAccounts = accounts.filter(a => a.status === 'active');
   const frozenCount    = accounts.filter(a => a.status === 'frozen').length;
 
-  const netWorth        = activeAccounts.reduce((sum, a) => sum + a.balance, 0);
-  const positiveBalance = activeAccounts.filter(a => a.balance > 0).reduce((s, a) => s + a.balance, 0);
-  const negativeBalance = Math.abs(activeAccounts.filter(a => a.balance < 0).reduce((s, a) => s + a.balance, 0));
+  const netWorth        = window.ledgerFormat.total(activeAccounts, "balance");
+  const positiveBalance = window.ledgerFormat.total(activeAccounts.filter(a => a.balance > 0), "balance");
+  const negativeBalance = window.ledgerFormat.total(activeAccounts.filter(a => a.balance < 0).map(a => ({...a,balance:Math.abs(a.balance)})), "balance");
 
   const total       = accounts.length;
   const activeCount = activeAccounts.length;
 
   const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-  set('sum-net-worth', `₴${netWorth.toLocaleString(UI_LOCALE)}`);
-  set('sum-cash-bank', `₴${positiveBalance.toLocaleString(UI_LOCALE)}`);
-  set('sum-credit',    `₴${negativeBalance.toLocaleString(UI_LOCALE)}`);
+  set('sum-net-worth', netWorth === null ? tr('profile.rates_missing') : window.ledgerFormat.money(netWorth));
+  set('sum-cash-bank', window.ledgerFormat.money(positiveBalance));
+  set('sum-credit', window.ledgerFormat.money(negativeBalance));
   set('sum-total',     total);
   set('sum-detail',    tr('accounts.active_frozen_detail', { active: activeCount, frozen: frozenCount }));
 }
@@ -245,13 +250,13 @@ function renderCards() {
       <div class="account-footer">
         <div class="account-note">${escapeHtml(a.note)}</div>
         <div class="account-actions">
-          <button type="button" class="icon-btn btn-edit" data-id="${a.id}" title="${escapeHtml(tr('common.buttons.edit'))}">
+          <button type="button" class="icon-btn btn-edit" data-id="${a.id}" title="${escapeHtml(tr('common.buttons.edit'))}" aria-label="${escapeHtml(tr('common.buttons.edit'))}">
             <svg viewBox="0 0 15 15" fill="none">
               <path d="M10.9 2.2a1.5 1.5 0 112.1 2.1l-7.8 7.8-3 .7.7-3 8-7.6z"
                 stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
             </svg>
           </button>
-          <button type="button" class="icon-btn btn-delete" data-id="${a.id}" title="${escapeHtml(tr('common.buttons.delete'))}">
+          <button type="button" class="icon-btn btn-delete" data-id="${a.id}" title="${escapeHtml(tr('common.buttons.delete'))}" aria-label="${escapeHtml(tr('common.buttons.delete'))}">
             <svg viewBox="0 0 15 15" fill="none">
               <path d="M2.5 4h10M6 2.2h3M5 5.2v6M7.5 5.2v6M10 5.2v6
                        M3.8 4l.6 8c.04.6.54 1 1 1h3.84c.6 0 1.1-.4 1.14-1l.6-8"
@@ -388,7 +393,11 @@ async function submitAdd() {
     const note          = document.getElementById('add-note')?.value      || '';
     const emoji         = selectedAddEmoji;  // FIX: was missing from payload
 
-    if (!name) { alert(tr('accounts.name_required')); return; }
+    if (!name) {
+      notify(tr('accounts.name_required', {}, DEFAULT_COPY.name_required), 'warning');
+      document.getElementById('add-name')?.focus();
+      return;
+    }
 
     const payload = { name, initial_balance: balance, status, currency_code, emoji, type, subtitle, note };
     const created = await createAccount(payload);
@@ -396,9 +405,10 @@ async function submitAdd() {
     accounts.push(normalizeAccount(created));
     renderCards();
     closeOverlay('modal-add');
+    notify(tr('accounts.created', {}, DEFAULT_COPY.created), 'success');
   } catch (err) {
     console.error('Create account failed:', err);
-    alert(tr('accounts.create_failed', { message: err.message }, `Create failed: ${err.message}`));
+    notify(tr('accounts.create_failed', { message: err.message }, `Create failed: ${err.message}`), 'error');
   }
 }
 
@@ -439,7 +449,11 @@ async function submitEdit() {
     const note          = document.getElementById('edit-note')?.value      || '';       // FIX
     const emoji         = selectedEditEmoji;                                            // FIX
 
-    if (!name) { alert(tr('accounts.name_required')); return; }
+    if (!name) {
+      notify(tr('accounts.name_required', {}, DEFAULT_COPY.name_required), 'warning');
+      document.getElementById('edit-name')?.focus();
+      return;
+    }
 
     // FIX: was only sending 4 fields — now sends all 8
     const payload = { name, initial_balance: balance, status, currency_code, emoji, type, subtitle, note };
@@ -450,9 +464,10 @@ async function submitEdit() {
 
     renderCards();
     closeOverlay('modal-edit');
+    notify(tr('accounts.updated', {}, DEFAULT_COPY.updated), 'success');
   } catch (err) {
     console.error('Update account failed:', err);
-    alert(tr('accounts.update_failed', { message: err.message }, `Update failed: ${err.message}`));
+    notify(tr('accounts.update_failed', { message: err.message }, `Update failed: ${err.message}`), 'error');
   }
 }
 
@@ -475,9 +490,10 @@ async function submitDelete() {
     accounts = accounts.filter(x => x.id !== id);
     renderCards();
     closeOverlay('modal-delete');
+    notify(tr('accounts.deleted', {}, DEFAULT_COPY.deleted), 'success');
   } catch (err) {
     console.error('Delete account failed:', err);
-    alert(tr('accounts.delete_failed', { message: err.message }, `Delete failed: ${err.message}`));
+    notify(tr('accounts.delete_failed', { message: err.message }, `Delete failed: ${err.message}`), 'error');
   } finally {
     if (confirmBtn) confirmBtn.disabled = false;
   }

@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
-DEFAULT_OPENROUTER_MODEL = "inclusionai/ling-2.6-flash:free"
+DEFAULT_OPENROUTER_MODEL = "baidu/ernie-5.5-flash-preview:free"
 
 
 def _load_env_files() -> None:
@@ -129,7 +129,7 @@ def load_ai_settings(environ: Mapping[str, str] | None = None) -> AIConnectionSe
             env,
             "AI_MAX_COMPLETION_TOKENS",
             "MAX_COMPLETION_TOKENS",
-            default=800,
+            default=4096,
         ),
         temperature=_env_float(env, "AI_TEMPERATURE", "TEMPERATURE", default=0.2),
         site_url=_env(env, "OPENROUTER_SITE_URL", "APP_URL"),

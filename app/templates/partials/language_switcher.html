@@ -2,6 +2,7 @@
 <div class="language-switcher" role="group" aria-label="{{ t('language.switcher_label') }}">
   {% for code, language in available_languages.items() %}
     <form action="{{ url_for('main.set_language', language=code) }}" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="next" value="{{ next_url }}" />
       <button
         type="submit"

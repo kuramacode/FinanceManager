@@ -8,6 +8,7 @@ from app.services.accounts import AccountService
 from app.services.budget_services.budgets import BudgetService
 from app.services.category import Category_Service
 from app.services.converter import CurrencyConverter
+from app.services.month_state_service import MonthStateService
 from app.utils.main_scripts import get_userid
 
 _api = Blueprint("api", __name__)
@@ -16,6 +17,7 @@ converter = CurrencyConverter(cache)
 category_service = Category_Service()
 account_service = AccountService()
 budget_service = BudgetService()
+month_state_service = MonthStateService()
 
 
 def _json_safe(value):
@@ -247,6 +249,27 @@ def delete_account(account_id):
 
         return jsonify({"deleted": account_id}), 200
 
+    except Exception as e:
+        return jsonify({"error": str(e)}), 400
+
+
+@_api.route("/dashboard/month-state", methods=["GET"])
+@login_required
+def get_month_state():
+    """Returns the current month financial state for the dashboard panel."""
+    try:
+        user_id = get_userid()
+        month_value = request.args.get("month")
+        from app.services.preferences_service import get_preferences
+        currency_code = request.args.get("currency") or get_preferences()['primary_currency']
+        state = month_state_service.get_month_financial_state(
+            user_id,
+            target_month=month_value,
+            currency_code=currency_code,
+        )
+        return jsonify(_json_safe(state)), 200
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
     except Exception as e:
         return jsonify({"error": str(e)}), 400
 

@@ -28,7 +28,7 @@ main {
   padding: 12px 16px;
   border-radius: 9px;
   background: var(--sidebar);
-  color: #fdfaf4;
+  color: var(--on-strong);
   font-family: 'Epilogue', sans-serif;
   font-size: 0.76rem;
   font-weight: 600;
@@ -75,7 +75,7 @@ main {
 .account-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 24px rgba(42, 37, 32, 0.06);
-  border-color: #d3c9b8;
+  border-color: var(--input-border);
 }
 
 .account-head {
@@ -338,20 +338,20 @@ main {
 
 .account-badge.active {
   color: var(--income);
-  background: rgba(58,122,80,0.08);
-  border-color: rgba(58,122,80,0.18);
+  background: var(--income-soft);
+  border-color: var(--income-border);
 }
 
 .account-badge.frozen {
-  color: #9b6a12;
-  background: rgba(155,106,18,0.10);
-  border-color: rgba(155,106,18,0.16);
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-color: var(--warning-border);
 }
 
 .account-badge.closed {
   color: var(--expense);
-  background: rgba(184,64,64,0.09);
-  border-color: rgba(184,64,64,0.16);
+  background: var(--expense-soft);
+  border-color: var(--expense-border);
 }
 
 .amount-positive { color: var(--income);  font-weight: 600; }
@@ -387,7 +387,7 @@ main {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(30, 25, 18, 0.46);
+  background: var(--overlay);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
   z-index: 1000;
@@ -608,7 +608,7 @@ main {
   border-radius: 9px;
   border: none;
   background: var(--sidebar);
-  color: #fdfaf4;
+  color: var(--on-strong);
   font-family: 'Epilogue', sans-serif;
   font-size: 0.76rem;
   font-weight: 600;
@@ -628,8 +628,8 @@ main {
   width: 52px;
   height: 52px;
   border-radius: 14px;
-  background: rgba(184,64,64,0.09);
-  border: 1px solid rgba(184,64,64,0.16);
+  background: var(--expense-soft);
+  border: 1px solid var(--expense-border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -674,7 +674,7 @@ main {
   border-radius: 9px;
   border: none;
   background: var(--expense);
-  color: #fff;
+  color: var(--on-strong);
   font-family: 'Epilogue', sans-serif;
   font-size: 0.76rem;
   font-weight: 600;

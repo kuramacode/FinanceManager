@@ -78,7 +78,7 @@
   border-radius: 8px;
   border: 1px solid var(--sidebar);
   background: var(--sidebar);
-  color: #fdfaf4;
+  color: var(--on-strong);
   font-family: "Epilogue", sans-serif;
   font-size: 0.72rem;
   font-weight: 600;
@@ -243,8 +243,8 @@
 
 .item-status.done {
   color: var(--income);
-  border-color: rgba(58, 122, 80, 0.18);
-  background: rgba(58, 122, 80, 0.08);
+  border-color: var(--income-border);
+  background: var(--income-soft);
 }
 
 .item-amount {

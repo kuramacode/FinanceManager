@@ -1,4 +1,5 @@
 import requests
+from datetime import date
 
 
 NBU_URL = "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json"
@@ -6,7 +7,8 @@ DEFAULT_TIMEOUT = 10
 
 
 def fetch_rate_rows(timeout=DEFAULT_TIMEOUT):
-    response = requests.get(NBU_URL, timeout=timeout)
+    # An undated request may return the next business day's rate after publication.
+    response = requests.get(NBU_URL, params={"date": date.today().strftime("%Y%m%d")}, timeout=timeout)
     response.raise_for_status()
     return response.json()
 

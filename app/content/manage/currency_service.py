@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 
 import sqlite3
 
@@ -12,18 +12,8 @@ from app.utils.main_scripts import _db_path
 
 
 def _preferred_rate_date(value: str):
-    nbu_publish_time = datetime(
-        datetime.now().year,
-        datetime.now().month,
-        datetime.now().day,
-        15,
-        30,
-    )
-    current_time = datetime.strptime(value, "%d.%m.%Y %H:%M:%S")
-
-    if nbu_publish_time > current_time:
-        return (datetime.now() - timedelta(days=1)).date()
-    return current_time.date()
+    # NBU dates describe when a rate applies, not the time it was downloaded.
+    return datetime.strptime(value, "%d.%m.%Y %H:%M:%S").date()
 
 
 def get_rates(date: str, currencies: list):

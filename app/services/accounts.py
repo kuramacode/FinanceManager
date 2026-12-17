@@ -125,6 +125,10 @@ class AccountService:
             {Transactions.account_id: None},
             synchronize_session=False,
         )
+        from app.models import User
+        user = db.session.get(User, user_id)
+        if (user.preferences or {}).get('default_account_id') == id_:
+            user.preferences = {**user.preferences, 'default_account_id': None}
         db.session.delete(account)
         db.session.commit()
         return True

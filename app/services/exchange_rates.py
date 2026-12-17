@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 from datetime import date, datetime
 from typing import Iterable
 
@@ -71,7 +72,7 @@ def _load_rate_records(
     """
 
     try:
-        with sqlite3.connect(sqlite_db_path()) as database:
+        with closing(sqlite3.connect(sqlite_db_path())) as database:
             database.row_factory = sqlite3.Row
             rows = database.execute(query, params).fetchall()
     except (sqlite3.Error, ValueError):

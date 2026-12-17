@@ -148,9 +148,18 @@ class OpenRouterClient:
     @staticmethod
     def _extract_message_content(data: Mapping[str, Any]) -> str:
         try:
-            return str(data["choices"][0]["message"]["content"])
+            choice = data["choices"][0]
+            content = choice["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:
-            raise AIClientError(f"Unexpected provider response format: {data}") from exc
+            raise AIClientError("Unexpected provider response format") from exc
+        if choice.get("finish_reason") == "length":
+            raise AIClientError(
+                "AI response reached the token limit. Increase AI_MAX_COMPLETION_TOKENS "
+                "or select a model that needs fewer reasoning tokens."
+            )
+        if not isinstance(content, str) or not content.strip():
+            raise AIClientError("AI provider returned no answer. Try again or select another model.")
+        return content
 
     @staticmethod
     def _format_provider_error(response: requests.Response) -> str:

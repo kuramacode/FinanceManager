@@ -1,0 +1,5 @@
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<script id="ledger-preferences" type="application/json">{{ preferences|tojson }}</script>
+<script id="ledger-display-rates" type="application/json">{{ display_rates|tojson }}</script>
+<script src="{{ url_for('static', filename='scripts/preferences.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='preferences.css') }}">

@@ -1,0 +1,145 @@
+/* Shared semantic palette. Existing Ledger token names remain the source of truth. */
+:root {
+  color-scheme: light;
+  --bg: #f5f0e8;
+  --paper: #fdfaf4;
+  --bg-card: var(--paper);
+  --surface: var(--paper);
+  --surface-2: var(--bg);
+  --text: #2a2520;
+  --muted: #6f665c;
+  --border: #e0d8c8;
+  --input-border: #8b8278;
+  --tag-bg: #ede8de;
+  --bg-hover: #eae4d9;
+  --sidebar: #2a2520;
+  --sidebar-muted: #c9c2b7;
+  --sidebar-hover: rgba(255,255,255,.07);
+  --sidebar-active: rgba(255,255,255,.12);
+  --profile-accent: #356748;
+  --accent: #356748;
+  --on-accent: #ffffff;
+  --focus-ring: var(--accent);
+  --accent-pale: color-mix(in srgb, var(--accent) 9%, var(--paper));
+  --accent-border: color-mix(in srgb, var(--accent) 34%, var(--border));
+  --income: #326b45;
+  --expense: #ac3535;
+  --warning: #855b0b;
+  --info: #396583;
+  --income-soft: color-mix(in srgb, var(--income) 10%, var(--paper));
+  --income-border: color-mix(in srgb, var(--income) 28%, var(--border));
+  --expense-soft: color-mix(in srgb, var(--expense) 9%, var(--paper));
+  --expense-border: color-mix(in srgb, var(--expense) 28%, var(--border));
+  --warning-soft: color-mix(in srgb, var(--warning) 10%, var(--paper));
+  --warning-border: color-mix(in srgb, var(--warning) 28%, var(--border));
+  --info-soft: color-mix(in srgb, var(--info) 10%, var(--paper));
+  --info-border: color-mix(in srgb, var(--info) 28%, var(--border));
+  --danger-button: #a52d36;
+  --overlay: rgba(12, 18, 15, .58);
+  --strong-bg: #2a2520;
+  --strong-surface: #41382f;
+  --on-strong: #fdfaf4;
+  --chart-blue: #446fa4;
+  --chart-violet: #7754af;
+  --chart-teal: #267778;
+  --chart-orange: #95602d;
+  --chart-rose: #96546b;
+  --color-primary: var(--profile-accent);
+  --color-background: var(--bg);
+  --color-surface: var(--paper);
+  --color-text: var(--text);
+  --color-border: var(--border);
+}
+html[data-theme=dark] {
+  color-scheme: dark;
+  --bg: #171d1b;
+  --paper: #212a26;
+  --text: #eeeae3;
+  --muted: #b2b6ac;
+  --border: #3b4840;
+  --input-border: #748278;
+  --tag-bg: #303b34;
+  --bg-hover: #344139;
+  --sidebar: #101713;
+  --sidebar-muted: #bdc6bd;
+  --sidebar-hover: #26362c;
+  --sidebar-active: #34493c;
+  --profile-accent: #3e6d4d;
+  --accent: #a7dcb2;
+  --income: #93d4a2;
+  --expense: #ffaaa7;
+  --warning: #e6bf78;
+  --info: #9fc9ed;
+  --strong-bg: #243b2d;
+  --strong-surface: #304b3a;
+  --chart-blue: #93baf0;
+  --chart-violet: #bea0ef;
+  --chart-teal: #7ccac7;
+  --chart-orange: #e3b184;
+  --chart-rose: #e3a1bb;
+}
+html[data-accent=blue] { --profile-accent: #315f99; --accent: #315f99; }
+html[data-accent=violet] { --profile-accent: #7050a5; --accent: #7050a5; }
+html[data-theme=dark][data-accent=blue] { --profile-accent: #365f96; --accent: #a3c8f5; }
+html[data-theme=dark][data-accent=violet] { --profile-accent: #7050a5; --accent: #cfb4f3; }
+html { scrollbar-color: var(--input-border) var(--bg); }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+/* Higher specificity restores keyboard focus where a component removes its outline. */
+html :is(input, select, textarea, button, a):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+input, select, textarea { accent-color: var(--profile-accent); }
+select option { color: var(--text); background: var(--paper); }
+input:autofill { box-shadow: 0 0 0 100px var(--bg) inset; -webkit-text-fill-color: var(--text); }
+html :is(.btn-submit, .btn-primary, .btn-add, .btn-add-tx, .btn-add-account, .btn-add-budget) { background: var(--profile-accent); color: var(--on-accent); }
+html :is(.btn-delete, .btn-delete-confirm) { background: var(--danger-button); color: var(--on-accent); }
+html .icon-btn.btn-delete { padding: 0; background: var(--expense-soft); color: var(--expense); border: 1px solid var(--expense-border); }
+button:disabled { cursor: not-allowed; }
+::selection { background: var(--accent-border); color: var(--text); }
+/* Toasts sit above the assistant launcher and remain visible while saving. */
+.ledger-toast-viewport { z-index: 1300; bottom: 104px; }
+/* These inverted shell elements must stay legible on the dark sidebar. */
+.logo-mark, .language-option.active { background: var(--on-strong); color: var(--sidebar); border-color: var(--on-strong); }
+.user-avatar { background: var(--tag-bg); color: var(--text); }
+.mobile-shell .logo-name { color: var(--text); }
+.user-avatar { overflow: hidden; }
+.user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile-user-link { text-decoration: none; color: inherit; min-width: 0; }
+.profile-user-link:hover .user-name { text-decoration: underline; }
+html[data-theme=dark] :is(.modal, .modal-content, .widget-modal, .confirm-modal, .dropdown-menu, .ledger-toast) {
+  background-color: var(--paper); color: var(--text); border-color: var(--border);
+}
+html[data-compact-mode=true] main { font-size: 13px; }
+html[data-compact-mode=true] :is(.profile-card, .card, .account-card, .budget-card) { padding: 16px; }
+html[data-compact-mode=true] :is(td, .tx-row, .history-item) { padding-top: 8px; padding-bottom: 8px; }
+/* Accessibility preferences override component animations, including inline styles. */
+html[data-reduced-motion=true] *, html[data-reduced-motion=true] *::before, html[data-reduced-motion=true] *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media (min-width: 901px) {
+  html[data-sidebar-collapsed=true] body > aside { width: 76px; padding-inline: 12px; }
+  html[data-sidebar-collapsed=true] body > aside nav a { font-size: 0; justify-content: center; padding: 13px; }
+  html[data-sidebar-collapsed=true] body > aside nav svg { width: 20px; height: 20px; flex-shrink: 0; }
+  html[data-sidebar-collapsed=true] body > aside :is(.logo-name, .nav-label, .user-name, .user-role, .language-switcher, .logout-button) { display: none; }
+  html[data-sidebar-collapsed=true] body > aside .sidebar-logo { padding-inline: 0; justify-content: center; }
+  html[data-sidebar-collapsed=true] body > aside .sidebar-footer { padding-inline: 0; }
+  html[data-sidebar-collapsed=true] body > main { margin-left: 0; }
+  html[data-sidebar-collapsed=true] .user { padding: 0; }
+}
+html[data-hide-amounts=true] :is(
+  .hero-balance, .hero-metric-value, .account-balance, .account-value,
+  .budget-current, .budget-limit, .budget-sub, .tx-amount, .tx-amount-value,
+  .history-amount, .summary-value, .summary-card-value, .stat-value, .card-value,
+  .summary-pill-value, .donut-center-value, .donut-legend-value, .breakdown-value,
+  .account-cell-text.positive, .account-cell-text.negative,
+  .account-cell-text.amount-positive, .account-cell-text.amount-negative,
+  .month-state-amount, .calendar-day-total, .calendar-summary-value, .expense-amount,
+  .financial-amount, .item-amount, .history-total-value, .month-state-item-value,
+  .month-state-limit-value, .month-state-preview-value, .hero-insight-text
+) { filter: blur(8px); user-select: none; }
+html[data-hide-amounts=true] :is(.analytics-chart, .chart-container, .calendar-cell-amount, .expense-day-amount, .bar-value) { visibility: hidden; }
+html[data-hide-amounts=true] #analyticsGrid svg text { visibility: hidden; }
+/* Keep the native hidden contract stronger than component display declarations. */
+[hidden] { display: none !important; }

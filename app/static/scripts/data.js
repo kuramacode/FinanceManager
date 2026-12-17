@@ -1,18 +1,29 @@
 const PAGE_SIZE = 7;
 const TRANSACTION_TYPES = ["all", "income", "expense", "transfer"];
 const UI_LOCALE = window.ledgerI18n?.locale || "en-US";
+const IS_UK_LOCALE = UI_LOCALE.toLowerCase().startsWith("uk");
 
 function tr(key, replacements = {}, fallback = "") {
   return window.ledgerI18n?.t(key, replacements, fallback) || fallback || key;
 }
 
+const DEFAULT_COPY = {
+  sort_oldest: IS_UK_LOCALE ? "Спочатку старі" : "Oldest first",
+  sort_amount_desc: IS_UK_LOCALE ? "Найбільша сума" : "Highest amount",
+  sort_amount_asc: IS_UK_LOCALE ? "Найменша сума" : "Lowest amount",
+  sort_aria: IS_UK_LOCALE ? "Сортування транзакцій" : "Sort transactions",
+};
+
 let transactions = [];
 let categories = [];
 let accounts = [];
 let activeFilter = "all";
+let activeCategoryFilter = "all";
 let searchQuery = "";
+let sortMode = "newest";
 let currentPage = 1;
 let feedbackTimer = null;
+const modalState = new Map();
 
 function readJsonScript(id, fallback = []) {
   const element = document.getElementById(id);
@@ -60,11 +71,13 @@ function normalizeAccount(account) {
 }
 
 function normalizeTransaction(transaction) {
+  const parsedDate = parseLocalDateTime(transaction?.date);
   return {
     id: Number(transaction?.id),
     description: transaction?.description ?? "",
     amount: Number(transaction?.amount ?? 0),
     date: transaction?.date ? String(transaction.date) : "",
+    timestamp: parsedDate ? parsedDate.getTime() : 0,
     type: String(transaction?.type ?? "expense").toLowerCase(),
     category_id: Number(transaction?.category_id),
     category_name: transaction?.category_name ?? tr("common.unknown_category"),
@@ -129,22 +142,11 @@ function formatDateTime(value) {
     options.year = "numeric";
   }
 
-  return parsed.toLocaleString(UI_LOCALE, options);
+  return window.ledgerFormat.date(parsed, true);
 }
 
 function formatMoney(amount, currencyCode) {
-  const value = Number(amount || 0);
-  const abs = Math.abs(value).toLocaleString(UI_LOCALE, {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
-  const code = String(currencyCode || "UAH").toUpperCase();
-
-  if (code === "USD") return `$${abs}`;
-  if (code === "EUR") return `EUR ${abs}`;
-  if (code === "GBP") return `GBP ${abs}`;
-  if (code === "UAH") return `UAH ${abs}`;
-  return `${abs} ${code}`;
+  return window.ledgerFormat.money(amount, currencyCode);
 }
 
 function amountDisplay(transaction) {
@@ -198,40 +200,162 @@ function transactionTitle(transaction) {
   return `${typeMeta(transaction.type).label} ${tr("common.in")} ${transaction.category_name}`;
 }
 
+function sortedCategoryOptions() {
+  return [...categories]
+    .filter(category => activeFilter === "all" ? true : category.type === activeFilter)
+    .sort((left, right) => left.name.localeCompare(right.name));
+}
+
+function syncCategoryFilterOptions() {
+  const select = document.getElementById("transactionCategoryFilter");
+  if (!select) return;
+
+  const options = [
+    `<option value="all">${escapeHtml(tr("common.fields.category", {}, "Category"))}: ${escapeHtml(tr("common.types.all", {}, "All"))}</option>`,
+    ...sortedCategoryOptions().map(category => (
+      `<option value="${category.id}">${escapeHtml(category.emoji)} ${escapeHtml(category.name)}</option>`
+    )),
+  ];
+
+  select.innerHTML = options.join("");
+
+  if (activeCategoryFilter !== "all" && !sortedCategoryOptions().some(category => String(category.id) === activeCategoryFilter)) {
+    activeCategoryFilter = "all";
+  }
+
+  select.value = activeCategoryFilter;
+}
+
+function initSortOptions() {
+  const select = document.getElementById("transactionSort");
+  if (!select) return;
+
+  select.innerHTML = [
+    `<option value="newest">${escapeHtml(tr("transactions.newest_first"))}</option>`,
+    `<option value="oldest">${escapeHtml(tr("transactions.sort_oldest", {}, DEFAULT_COPY.sort_oldest))}</option>`,
+    `<option value="amount_desc">${escapeHtml(tr("transactions.sort_amount_desc", {}, DEFAULT_COPY.sort_amount_desc))}</option>`,
+    `<option value="amount_asc">${escapeHtml(tr("transactions.sort_amount_asc", {}, DEFAULT_COPY.sort_amount_asc))}</option>`,
+  ].join("");
+  select.value = sortMode;
+  select.setAttribute("aria-label", tr("common.fields.sort", {}, DEFAULT_COPY.sort_aria));
+}
+
+function sortTransactions(list) {
+  const nextList = [...list];
+
+  nextList.sort((left, right) => {
+    if (sortMode === "oldest") {
+      return left.timestamp - right.timestamp;
+    }
+
+    if (sortMode === "amount_desc") {
+      return right.amount - left.amount || right.timestamp - left.timestamp;
+    }
+
+    if (sortMode === "amount_asc") {
+      return left.amount - right.amount || right.timestamp - left.timestamp;
+    }
+
+    return right.timestamp - left.timestamp;
+  });
+
+  return nextList;
+}
+
 function filteredTransactions() {
   const query = searchQuery.toLowerCase();
 
-  return transactions.filter(transaction => {
+  const filtered = transactions.filter(transaction => {
     const matchesFilter = activeFilter === "all" ? true : transaction.type === activeFilter;
+    const matchesCategory = activeCategoryFilter === "all"
+      ? true
+      : String(transaction.category_id) === activeCategoryFilter;
     const haystack = [
       transaction.description,
       transaction.category_name,
       transaction.account_name,
       transaction.currency_code,
       transaction.type,
-      formatDateTime(transaction.date),
+      transaction.date,
     ].join(" ").toLowerCase();
     const matchesSearch = haystack.includes(query);
-    return matchesFilter && matchesSearch;
+    return matchesFilter && matchesCategory && matchesSearch;
   });
+
+  return sortTransactions(filtered);
 }
 
 function syncBodyLock() {
   document.body.style.overflow = document.querySelector(".modal-overlay.open") ? "hidden" : "";
 }
 
+function getFocusableElements(container) {
+  const selectors = [
+    "a[href]",
+    "button:not([disabled])",
+    "input:not([type='hidden']):not([disabled])",
+    "select:not([disabled])",
+    "textarea:not([disabled])",
+    "[tabindex]:not([tabindex='-1'])",
+  ].join(", ");
+
+  return [...container.querySelectorAll(selectors)].filter(element => !element.hasAttribute("hidden"));
+}
+
+function getOpenOverlays() {
+  return [...document.querySelectorAll(".modal-overlay.open")];
+}
+
 function openOverlay(id) {
   const overlay = document.getElementById(id);
   if (!overlay) return;
+
+  const focusTarget = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  modalState.set(id, { focusTarget });
   overlay.classList.add("open");
+  overlay.setAttribute("aria-hidden", "false");
   syncBodyLock();
+
+  window.requestAnimationFrame(() => {
+    getFocusableElements(overlay)[0]?.focus();
+  });
 }
 
-function closeOverlay(id) {
+function closeOverlay(id, { restoreFocus = true } = {}) {
   const overlay = document.getElementById(id);
   if (!overlay) return;
+
   overlay.classList.remove("open");
+  overlay.setAttribute("aria-hidden", "true");
   syncBodyLock();
+
+  const state = modalState.get(id);
+  modalState.delete(id);
+
+  if (restoreFocus && state?.focusTarget?.focus) {
+    window.requestAnimationFrame(() => state.focusTarget.focus());
+  }
+}
+
+function trapModalFocus(event, overlay) {
+  if (event.key !== "Tab") return;
+
+  const focusable = getFocusableElements(overlay);
+  if (!focusable.length) return;
+
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+    return;
+  }
+
+  if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
 }
 
 function showFeedback(message, type = "error") {
@@ -239,7 +363,12 @@ function showFeedback(message, type = "error") {
   if (!feedback || !message) return;
 
   feedback.hidden = false;
-  feedback.className = `tx-feedback ${type === "success" ? "is-success" : "is-error"}`;
+  const className = type === "success"
+    ? "is-success"
+    : type === "warning"
+      ? "is-warning"
+      : "is-error";
+  feedback.className = `tx-feedback ${className}`;
   feedback.textContent = message;
 
   if (feedbackTimer) {
@@ -249,7 +378,7 @@ function showFeedback(message, type = "error") {
   feedbackTimer = window.setTimeout(() => {
     feedback.hidden = true;
     feedback.textContent = "";
-  }, 5000);
+  }, message.includes("\n") ? 12000 : 5000);
 }
 
 function updateFilterButtons() {
@@ -272,10 +401,12 @@ function updateReturnFilterInputs() {
   const current = activeFilter || "all";
   const formInput = document.getElementById("transactionReturnFilter");
   const deleteInput = document.getElementById("deleteTransactionReturnFilter");
+  const importInput = document.getElementById("transactionImportReturnFilter");
   const periodFilterInput = document.getElementById("transactionsPeriodFilter");
 
   if (formInput) formInput.value = current;
   if (deleteInput) deleteInput.value = current;
+  if (importInput) importInput.value = current;
   if (periodFilterInput) periodFilterInput.value = current;
 }
 
@@ -302,7 +433,7 @@ function buildTransactionCard(transaction) {
 
   return `
     <article class="tx-row" data-id="${transaction.id}">
-      <div class="tx-main">
+      <div class="tx-main tx-cell" data-label="${escapeHtml(tr("transactions.table_transaction"))}">
         <div class="tx-main-icon">${escapeHtml(transaction.category_emoji)}</div>
         <div class="tx-main-body">
           <div class="tx-main-title">${escapeHtml(title)}</div>
@@ -311,20 +442,34 @@ function buildTransactionCard(transaction) {
           </div>
         </div>
       </div>
-      <div><span class="tx-status ${meta.className}">${escapeHtml(meta.label)}</span></div>
-      <div><span class="tx-category">${escapeHtml(transaction.category_name)}</span></div>
-      <div>${accountMarkup}</div>
-      <div><span class="tx-currency-badge">${escapeHtml(transaction.currency_code)}</span></div>
-      <div class="tx-amount-cell ${amountClass}">
+      <div class="tx-cell" data-label="${escapeHtml(tr("common.fields.type"))}"><span class="tx-status ${meta.className}">${escapeHtml(meta.label)}</span></div>
+      <div class="tx-cell" data-label="${escapeHtml(tr("common.fields.category"))}"><span class="tx-category">${escapeHtml(transaction.category_name)}</span></div>
+      <div class="tx-cell" data-label="${escapeHtml(tr("common.fields.account"))}">${accountMarkup}</div>
+      <div class="tx-cell" data-label="${escapeHtml(tr("common.fields.currency"))}"><span class="tx-currency-badge">${escapeHtml(transaction.currency_code)}</span></div>
+      <div class="tx-amount-cell tx-cell ${amountClass}" data-label="${escapeHtml(tr("common.fields.amount"))}">
         ${escapeHtml(amountDisplay(transaction))}
       </div>
-      <div class="tx-actions">
-        <button type="button" class="tx-action-btn" data-action="edit" data-id="${transaction.id}" title="${escapeHtml(tr("transactions.edit_title"))}">
+      <div class="tx-actions tx-cell" data-label="${escapeHtml(tr("common.actions"))}">
+        <button
+          type="button"
+          class="tx-action-btn"
+          data-action="edit"
+          data-id="${transaction.id}"
+          title="${escapeHtml(tr("transactions.edit_title"))}"
+          aria-label="${escapeHtml(tr("transactions.edit_title"))}"
+        >
           <svg viewBox="0 0 15 15" fill="none">
             <path d="M10.9 2.2a1.5 1.5 0 112.1 2.1l-7.8 7.8-3 .7.7-3 8-7.6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
           </svg>
         </button>
-        <button type="button" class="tx-action-btn danger" data-action="delete" data-id="${transaction.id}" title="${escapeHtml(tr("transactions.delete_action_title"))}">
+        <button
+          type="button"
+          class="tx-action-btn danger"
+          data-action="delete"
+          data-id="${transaction.id}"
+          title="${escapeHtml(tr("transactions.delete_action_title"))}"
+          aria-label="${escapeHtml(tr("transactions.delete_action_title"))}"
+        >
           <svg viewBox="0 0 15 15" fill="none">
             <path d="M2.5 4h10M6 2.2h3M5 5.2v6M7.5 5.2v6M10 5.2v6M3.8 4l.6 8c.04.6.54 1 1 1h3.84c.6 0 1.1-.4 1.14-1l.6-8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
           </svg>
@@ -553,7 +698,7 @@ function resetTransactionForm() {
   document.getElementById("transactionTime").value = toInputTime(now);
 
   renderAccountOptions("");
-  const defaultAccount = sortedAccounts().find(account => account.status !== "closed");
+  const defaultAccount = accounts.find(account => account.id === window.ledgerPreferences.default_account_id && account.status === "active");
   if (defaultAccount) {
     document.getElementById("transactionAccount").value = String(defaultAccount.id);
   }
@@ -607,6 +752,7 @@ function setActiveFilter(filter, updateUrl = true) {
   activeFilter = TRANSACTION_TYPES.includes(filter) ? filter : "all";
   currentPage = 1;
   updateFilterButtons();
+  syncCategoryFilterOptions();
   updateReturnFilterInputs();
   if (updateUrl) {
     updateFilterUrl();
@@ -622,7 +768,7 @@ function consumeFeedbackFromPage() {
   const message = page.dataset.feedbackMessage;
   if (!status || !message) return;
 
-  showFeedback(message, status === "success" ? "success" : "error");
+  showFeedback(message, status === "success" ? "success" : status === "warning" ? "warning" : "error");
 
   const url = new URL(window.location.href);
   url.searchParams.delete("status");
@@ -656,9 +802,27 @@ function initTransactionsPage() {
   const initialFilter = TRANSACTION_TYPES.includes(page.dataset.initialFilter) ? page.dataset.initialFilter : "all";
 
   document.getElementById("openTransactionModal")?.addEventListener("click", openCreateTransactionModal);
+  document.getElementById("openTransactionImportModal")?.addEventListener("click", () => {
+    const form = document.getElementById("transactionImportForm");
+    if (form) form.reset();
+    updateReturnFilterInputs();
+    openOverlay("transactionImportModal");
+  });
 
   document.getElementById("transactionSearch")?.addEventListener("input", event => {
     searchQuery = event.target.value.trim();
+    currentPage = 1;
+    renderTransactions();
+  });
+
+  document.getElementById("transactionCategoryFilter")?.addEventListener("change", event => {
+    activeCategoryFilter = event.target.value || "all";
+    currentPage = 1;
+    renderTransactions();
+  });
+
+  document.getElementById("transactionSort")?.addEventListener("change", event => {
+    sortMode = event.target.value || "newest";
     currentPage = 1;
     renderTransactions();
   });
@@ -717,6 +881,15 @@ function initTransactionsPage() {
     updateReturnFilterInputs();
   });
 
+  document.getElementById("transactionImportForm")?.addEventListener("submit", event => {
+    const fileInput = document.getElementById("transactionCsvFile");
+    updateReturnFilterInputs();
+    if (!fileInput?.files?.length) {
+      event.preventDefault();
+      showFeedback(tr("transactions.import_no_file_selected"));
+    }
+  });
+
   document.querySelectorAll("[data-close]").forEach(button => {
     button.addEventListener("click", () => closeOverlay(button.dataset.close));
   });
@@ -730,13 +903,21 @@ function initTransactionsPage() {
   });
 
   document.addEventListener("keydown", event => {
+    const topOverlay = getOpenOverlays().slice(-1)[0];
+    if (!topOverlay) return;
+
     if (event.key === "Escape") {
-      closeOverlay("transactionModal");
-      closeOverlay("transactionDeleteModal");
+      event.preventDefault();
+      closeOverlay(topOverlay.id);
+      return;
     }
+
+    trapModalFocus(event, topOverlay);
   });
 
   consumeFeedbackFromPage();
+  initSortOptions();
+  syncCategoryFilterOptions();
   setActiveFilter(initialFilter, false);
 }
 

@@ -27,19 +27,19 @@
 
       <div class="card green">
         <div class="card-label">{{ t("common.types.income") }}</div>
-        <div class="card-value">+{{ "%.2f"|format(summary.income_total) }}</div>
+        <div class="card-value">{{ summary.income_total|money }}</div>
         <div class="card-sub">{{ t("history.income_sub") }}</div>
       </div>
 
       <div class="card red">
         <div class="card-label">{{ t("common.types.expenses") }}</div>
-        <div class="card-value">-{{ "%.2f"|format(summary.expense_total) }}</div>
+        <div class="card-value">{{ summary.expense_total|money }}</div>
         <div class="card-sub">{{ t("history.expenses_sub") }}</div>
       </div>
 
       <div class="card neutral">
         <div class="card-label">{{ t("history.net_result") }}</div>
-        <div class="card-value">{% if summary.net_total >= 0 %}+{% endif %}{{ "%.2f"|format(summary.net_total) }}</div>
+        <div class="card-value">{{ summary.net_total|money }}</div>
         <div class="card-sub">{{ t("history.net_result_sub") }}</div>
       </div>
     </section>

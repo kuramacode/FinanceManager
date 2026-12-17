@@ -194,7 +194,7 @@
   border-radius: 9px;
   border: none;
   background: var(--sidebar);
-  color: #fdfaf4;
+  color: var(--on-strong);
   font-family: 'Epilogue', sans-serif;
   font-size: 0.76rem;
   font-weight: 600;
@@ -213,8 +213,8 @@
   width: 52px;
   height: 52px;
   border-radius: 14px;
-  background: rgba(184, 64, 64, 0.09);
-  border: 1px solid rgba(184, 64, 64, 0.16);
+  background: var(--expense-soft);
+  border: 1px solid var(--expense-border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -245,7 +245,7 @@
   border-radius: 9px;
   border: none;
   background: var(--expense);
-  color: #fff;
+  color: var(--on-strong);
   font-family: 'Epilogue', sans-serif;
   font-size: 0.76rem;
   font-weight: 600;

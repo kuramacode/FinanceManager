@@ -4,16 +4,35 @@ FinanceManager is a Flask web application for personal finance tracking. It help
 
 > Stack: **Flask 3 + SQLAlchemy + SQLite + Jinja2 + Flask-Login + OpenRouter AI (optional)**
 
+Profile, preferences, security and migration instructions: [Ledger account documentation (Russian)](docs/ledger-profile.md).
+
+Personal dashboard workspaces, widget library, analytics API, calculation rules and tests: [Dashboard documentation (Russian)](docs/dashboard-workspace.md).
+
+Preparation for the 14 November 2026 teacher discussion: [Russian demo guide and Q&A](docs/teacher-discussion-2026-11-14.md).
+
+Run the isolated teaching demo (synthetic transactions, public NBU rates):
+
+```powershell
+.\env\Scripts\python.exe -m app.utils.prepare_demo
+.\env\Scripts\python.exe run_demo.py
+```
+
+Open `http://127.0.0.1:5001`; credentials are in the ignored local file `instance/demo-access.txt`.
+Creation refuses to overwrite an existing `instance/demo.db`; when already prepared, just run `run_demo.py`.
+The normal app still uses `instance/users.db` on port 5000.
+
 ## Features
 
 - User registration, login, logout, and protected finance pages.
+- Personal account at `/profile`: persistent preferences, avatars, revocable sessions, password changes, in-app notifications, export and account deletion.
 - Transaction management for `income`, `expense`, and `transfer` operations.
 - Account management with balances, currency, status, type, subtitle, note, and emoji.
 - Category management for income, expense, and transfer categories.
 - Budget management with limits, periods, category links, progress, and status detection.
-- Dashboard with period filters, income/expense totals, balance, latest transactions, accounts, budgets, and short insights.
+- Personal dashboard with 24 widget types, eight presets, drag/resize editing, saved workspaces, individual/global filters, interactive charts, forecasts and CSV/SVG/PNG export. The classic dashboard remains available at `/dashboard?view=classic`.
 - Transaction history timeline with search, type filters, grouping, summaries, and pagination.
 - Analytics page built from real transactions, categories, accounts, budgets, and available currencies.
+- Expense calendar mockup page with switchable Classic, Analytics, and Minimal layouts built on API-ready mock data.
 - Currency page with NBU exchange-rate data and conversion support.
 - Internationalization for English and Ukrainian UI text.
 - Optional AI assistant actions for dashboard, transactions, budgets, accounts, analytics, history, categories, and currency pages.
@@ -26,11 +45,13 @@ Main UI:
 - `/` - public landing page.
 - `/register` - user registration.
 - `/login` - user authentication.
+- `/profile` - personal account with seven sections and direct section links.
 - `/logout` - logout.
 - `/dashboard` - finance dashboard.
 - `/transactions` - create, update, delete, filter, and summarize transactions.
 - `/history` - transaction history timeline.
 - `/analytics` - analytics view.
+- `/calendar/mockup` - expense calendar mockup with Classic, Analytics, and Minimal layouts.
 - `/accounts` - account management page.
 - `/budgets` - budget management page.
 - `/category` - category management page.
@@ -136,20 +157,22 @@ Optional AI config:
 
 ```env
 OPENROUTER_API_KEY=your-openrouter-key
-OPENROUTER_MODEL=inclusionai/ling-2.6-flash:free
+OPENROUTER_MODEL=baidu/ernie-5.5-flash-preview:free
 OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
 AI_TIMEOUT_SECONDS=60
-AI_MAX_COMPLETION_TOKENS=800
+AI_MAX_COMPLETION_TOKENS=4096
 AI_TEMPERATURE=0.2
 OPENROUTER_SITE_URL=http://127.0.0.1:5000
 OPENROUTER_APP_TITLE=Finance Manager
 ```
 
 AI features are optional. Without `OPENROUTER_API_KEY`, the core finance app still runs, but AI endpoints cannot call the provider.
+The example model was verified on 13 November 2026. Free models can change availability and remain subject to provider rate limits. The token limit includes reasoning as well as the final answer.
 
 ### 5. Run The App
 
 ```bash
+python -m app.utils.migrate
 python run.py
 ```
 
@@ -159,7 +182,12 @@ Open:
 http://127.0.0.1:5000
 ```
 
-The Flask app is created through `app.create_app()`. On startup it ensures the SQLite directory exists and runs `db.create_all()`.
+The Flask app is created through `app.create_app()`. Schema changes use Alembic migrations.
+Run `python -m app.utils.migrate` before starting a new or upgraded installation. It backs up an existing SQLite database,
+validates the legacy schema and upgrades it. Existing users must sign in again after the profile/session migration.
+`db.create_all()` is reserved for isolated test databases.
+Startup validates the schema of the database actually selected by SQLAlchemy and reports its exact path and migration command if fields are missing.
+`run_demo.py` uses `instance/demo.db`, independently of the main database; migrate that file separately as described in the profile documentation.
 
 ## Seed Data
 
@@ -172,10 +200,14 @@ python -m app.utils.seed_currencies
 Import NBU exchange rates for configured currencies:
 
 ```bash
-python -m app.utils.seed_exchange_rates_nbu --start 2026-03-21 --end 2026-04-21
+python -m app.utils.seed_exchange_rates_nbu --start 2026-03-21 --end 2026-11-13 --missing-only
 ```
 
 The exchange-rate importer calls the public NBU API and writes rates into the configured SQLite database.
+Without date arguments it imports the last 31 calendar dates through today. `--missing-only` skips days
+with every configured foreign currency present. Missing currencies in NBU responses are reported explicitly;
+such dates will be checked again on the next run. Empty responses fail without inventing rates.
+Each validated day is committed independently so interrupted imports can be resumed.
 
 ## Testing
 
@@ -237,4 +269,3 @@ FinanceManager/
 - Root `.env` and `app/.env` are both supported.
 - Keep secrets, virtual environments, generated databases, caches, and logs out of git.
 - Some existing source comments/text may still contain mojibake from older encoding issues; README is updated to clean UTF-8 text.
-

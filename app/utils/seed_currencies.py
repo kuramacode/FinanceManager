@@ -6,6 +6,7 @@ from app.utils.database import ensure_sqlite_directory, sqlite_db_path
 
 
 CURRENCIES = [
+    {"id": 17, "code": "UAH", "name": "Ukrainian Hryvnia", "flag": "🇺🇦"},
     {"id": 1, "code": "USD", "name": "US Dollar", "flag": "🇺🇸"},
     {"id": 2, "code": "EUR", "name": "Euro", "flag": "🇪🇺"},
     {"id": 3, "code": "GBP", "name": "British Pound", "flag": "🇬🇧"},

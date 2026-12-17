@@ -159,9 +159,13 @@ def build_analytics_payload(user_id: int) -> dict:
     if not available_currencies:
         available_currencies = ["UAH"]
 
-    primary_currency = _pick_primary_currency(transactions, accounts, budgets)
+    from app.models import db, User
+    from app.services.preferences_service import get_preferences
+    user = db.session.get(User, user_id)
+    primary_currency = (get_preferences(user)['primary_currency'] if (user.preferences or {}).get('primary_currency')
+                        else _pick_primary_currency(transactions, accounts, budgets))
     if primary_currency not in available_currencies:
-        primary_currency = available_currencies[0]
+        available_currencies.append(primary_currency)
 
     return {
         "transactions": transactions,

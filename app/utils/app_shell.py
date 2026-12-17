@@ -15,6 +15,7 @@ _BLUEPRINT_TO_PAGE = {
     "budgets": "budgets",
     "accounts": "accounts",
     "analytics": "analytics",
+    "expense_calendar": "calendar",
     "category": "categories",
     "currency": "currency",
     "history": "history",
