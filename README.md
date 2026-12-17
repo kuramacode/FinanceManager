@@ -6,6 +6,8 @@ FinanceManager is a Flask web application for personal finance tracking. It help
 
 Profile, preferences, security and migration instructions: [Ledger account documentation (Russian)](docs/ledger-profile.md).
 
+Personal dashboard workspaces, widget library, analytics API, calculation rules and tests: [Dashboard documentation (Russian)](docs/dashboard-workspace.md).
+
 Preparation for the 14 November 2026 teacher discussion: [Russian demo guide and Q&A](docs/teacher-discussion-2026-11-14.md).
 
 Run the isolated teaching demo (synthetic transactions, public NBU rates):
@@ -27,7 +29,7 @@ The normal app still uses `instance/users.db` on port 5000.
 - Account management with balances, currency, status, type, subtitle, note, and emoji.
 - Category management for income, expense, and transfer categories.
 - Budget management with limits, periods, category links, progress, and status detection.
-- Dashboard with period filters, income/expense totals, balance, latest transactions, accounts, budgets, and short insights.
+- Personal dashboard with 24 widget types, eight presets, drag/resize editing, saved workspaces, individual/global filters, interactive charts, forecasts and CSV/SVG/PNG export. The classic dashboard remains available at `/dashboard?view=classic`.
 - Transaction history timeline with search, type filters, grouping, summaries, and pagination.
 - Analytics page built from real transactions, categories, accounts, budgets, and available currencies.
 - Expense calendar mockup page with switchable Classic, Analytics, and Minimal layouts built on API-ready mock data.

@@ -7,7 +7,7 @@
   const money=(value,currency)=>window.ledgerFormat?.money(value,currency)||new Intl.NumberFormat(window.ledgerI18n?.locale||'en-US',{style:'currency',currency,maximumFractionDigits:2}).format(value);
   const apiBase='/api/dashboard';
   let bootstrap,layout,history,editing=false,saving=false,dirty=false,controller,generation=0,filterTimer,loadTimer,modalChart=null;
-  let charts=new Map(),datasets=new Map(),widgetData=new Map(),visible=new Set(),pending=new Set(),zoomRanges=new Map(),modalCleanup=null;
+  let charts=new Map(),datasets=new Map(),widgetData=new Map(),visible=new Set(),pending=new Set(),zoomRanges=new Map(),modalCleanup=null,modalObserved=null;
   const definitions={};
   function status(text,error=false){$('ws-status').textContent=t(text);$('ws-status').classList.toggle('is-error',error);}
   function button(label,action,extra=''){return `<button type="button" class="ws-button" data-action="${action}" ${extra}>${esc(t(label))}</button>`;}
@@ -132,7 +132,7 @@
       const host=body.querySelector('.ws-chart');if(host)window.echarts?.getInstanceByDom(host)?.dispose();
       body.innerHTML=`<div class="ws-error">${esc(error.message)}<br>${button('Retry','retry')}</div>`;return;
     }
-    if(full){modalChart=instance;if(instance)resizeObserver.observe(body);}
+    if(full){modalChart=instance;if(instance){resizeObserver.observe(body);modalObserved=body;}}
     else if(instance)charts.set(w.id,instance);
   }
   async function saveLayout(exitEdit=true){
@@ -151,11 +151,13 @@
   async function edit(){if(saving)return;clearTimeout(filterTimer);if(dirty&&!await saveLayout(false))return;editing=true;history=new M.History(layout);dirty=false;renderBoard();}
   function cancelEdit(){clearTimeout(filterTimer);layout=M.clone(bootstrap.layouts.find(l=>l.id===layout.id));editing=false;dirty=false;history=null;resetData();globalFilters();renderBoard();status('Changes discarded.');}
   function openDialog(title,html){
+    dialog.classList.remove('is-fullscreen');
+    if(modalObserved){resizeObserver.unobserve(modalObserved);modalObserved=null;}
     modalChart?.dispose();modalChart=null;if(modalCleanup){modalCleanup();modalCleanup=null;}
     $('ws-dialog-title').textContent=t(title);modal.innerHTML=html;if(!dialog.open)dialog.showModal();
   }
   function closeDialog(){dialog.close();}
-  dialog.addEventListener('close',()=>{modalChart?.dispose();modalChart=null;if(modalCleanup){modalCleanup();modalCleanup=null;}});
+  dialog.addEventListener('close',()=>{if(modalObserved){resizeObserver.unobserve(modalObserved);modalObserved=null;}modalChart?.dispose();modalChart=null;if(modalCleanup){modalCleanup();modalCleanup=null;}});
   $('ws-dialog-close').onclick=closeDialog;
   function library(){
     openDialog('Widget library',`<div class="ws-library-tools"><input id="ws-search" type="search" placeholder="${esc(t('Search widgets'))}" aria-label="${esc(t('Search widgets'))}"><select id="ws-library-category" aria-label="${esc(t('Categories'))}"><option value="">${esc(t('All categories'))}</option>${[...new Set(Object.values(definitions).map(d=>d.category))].map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div id="ws-library-list" class="ws-library-grid"></div>`);
@@ -222,7 +224,7 @@
       (editing?`<hr style="margin:18px 0;border:0;border-top:1px solid var(--border)"><div class="ws-actions">${button('Settings','settings')}${button('Move up','up',w.pinned?'disabled':'')}${button('Move down','down',w.pinned?'disabled':'')}${button('Duplicate','duplicate')}${button('Hide','hide')}${button(w.pinned?'Unpin':'Pin','pin')}${button('Remove','remove')}</div>`:''));
     modal.querySelectorAll('[data-action]').forEach(b=>b.onclick=async()=>{
       const action=b.dataset.action;
-      if(action==='fullscreen'){openDialog(w.title||t(definitions[w.type].title),'<div class="ws-fullscreen"><div class="ws-widget-body"></div></div>');renderWidget(w,widgetData.get(id)||{error:t('Loading…')},modal.querySelector('.ws-widget-body'),true);}
+      if(action==='fullscreen'){openDialog(w.title||t(definitions[w.type].title),'<div class="ws-fullscreen"><div class="ws-widget-body"></div></div>');dialog.classList.add('is-fullscreen');renderWidget(w,widgetData.get(id)||{error:t('Loading…')},modal.querySelector('.ws-widget-body'),true);}
       else if(action==='drill')drill(w,zoomRanges.get(id)||{});
       else if(action==='csv')await exportCSV(w);
       else if(action==='svg'||action==='png')await exportImage(id,action);

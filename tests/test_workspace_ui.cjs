@@ -75,7 +75,8 @@ const engines=process.env.LEDGER_BROWSER?[process.env.LEDGER_BROWSER]:['chromium
   await page.locator('[data-kind=categories] [data-action=actions]').click();
   let downloadPromise=page.waitForEvent('download');await page.locator('#ws-dialog [data-action=svg]').click();let download=await downloadPromise;assert(download.suggestedFilename().endsWith('.svg'));
   downloadPromise=page.waitForEvent('download');await page.locator('#ws-dialog [data-action=png]').click();download=await downloadPromise;assert(download.suggestedFilename().endsWith('.png'));
-  await page.locator('#ws-dialog [data-action=fullscreen]').click();await page.locator('.ws-fullscreen svg').waitFor();await page.locator('#ws-dialog-close').click();
+  await page.locator('#ws-dialog [data-action=fullscreen]').click();await page.locator('.ws-fullscreen svg').waitFor();
+  assert(await page.locator('#ws-dialog').evaluate(el=>el.getBoundingClientRect().width>innerWidth*.95));await page.locator('#ws-dialog-close').click();
   await page.locator('[data-kind=categories] [data-action=actions]').click();await page.locator('#ws-dialog [data-action=drill]').click();await page.locator('.ws-detail-controls').waitFor();
   downloadPromise=page.waitForEvent('download');await page.locator('#ws-dialog [data-action=csv]').click();download=await downloadPromise;assert(download.suggestedFilename().endsWith('.csv'));await page.locator('#ws-dialog-close').click();
   // Construct all registry entries through the real API for renderer and load tests.
@@ -113,6 +114,7 @@ const engines=process.env.LEDGER_BROWSER?[process.env.LEDGER_BROWSER]:['chromium
   await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo(0,0));
   await page.locator('.ws-kpi-value').first().waitFor();
   await page.screenshot({path:`${output}/${engine}-mobile.png`,fullPage:true});
+  await page.screenshot({path:`${output}/${engine}-mobile-top.png`});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'Mobile document overflow');
   assert.equal(await checkOverlap(),false);
   assert.deepEqual(errors,[]);

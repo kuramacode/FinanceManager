@@ -1,5 +1,7 @@
 import copy
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from datetime import timedelta
 from unittest.mock import patch
 from app.models import db, Transactions, Categories, Accounts, DashboardLayout, DashboardPreferences, Budget, BudgetCategory
@@ -95,6 +97,21 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(self.client.post('/api/dashboard/workspaces',json={'name':'No token'}).status_code,400)
         for data in ({'queries':[]},{'queries':[{}]*25},{'queries':[{'key':'x','filters':{}},{'key':'x','filters':{}}]}):
             self.assertEqual(self.call('POST','/api/dashboard/analytics',data).status_code,400)
+
+    def test_concurrent_first_load_shares_one_workspace(self):
+        clients=[self.app.test_client() for _ in range(4)]
+        for client in clients:
+            self.login(client)
+        barrier=Barrier(len(clients))
+        def fetch(client):
+            barrier.wait(timeout=5)
+            response=client.get('/api/dashboard/workspaces')
+            return response.status_code,response.json
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results=list(pool.map(fetch,clients))
+        self.assertEqual([status for status,_ in results],[200]*4)
+        self.assertEqual(len({data['layouts'][0]['id'] for _,data in results}),1)
+        self.assertEqual(DashboardLayout.query.filter_by(user_id=self.uid).count(),1)
 
     def test_currency_transfer_opening_and_legacy_negative_semantics(self):
         now=local_now()

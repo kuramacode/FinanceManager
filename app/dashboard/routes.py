@@ -1,10 +1,11 @@
 import csv
 import io
 from datetime import datetime
-from flask import Blueprint, jsonify, request, Response, stream_with_context
+from flask import Blueprint, jsonify, request, Response, stream_with_context, current_app
 from flask_login import current_user, login_required
 from sqlalchemy import func
 from sqlalchemy.orm.exc import StaleDataError
+from sqlalchemy.exc import SQLAlchemyError
 from app.models import db, Accounts, Categories, Currency, Transactions, DashboardLayout, DashboardPreferences
 from .configuration import (DashboardError, ensure_workspace, filters_for, integer, object_only,
                             owned_layout, serialize, text_value, validate_document, date_ranges)
@@ -24,6 +25,13 @@ def invalid(error):
 def conflict(error):
     db.session.rollback()
     return jsonify(error='This workspace changed in another tab. Reload before saving.'), 409
+
+
+@dashboard_api.errorhandler(SQLAlchemyError)
+def database_error(error):
+    db.session.rollback()
+    current_app.logger.exception('Dashboard database operation failed')
+    return jsonify(error='Workspace storage is temporarily unavailable. Please retry.'), 503
 
 
 def body():

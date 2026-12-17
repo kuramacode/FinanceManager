@@ -98,6 +98,9 @@
 .ws-detail-controls span { flex:1; font-size:12px; }
 .ws-fullscreen { height:min(70vh,750px); min-height:300px; }
 .ws-fullscreen .ws-widget-body { height:100%; margin:0; }
+.ws-dialog.is-fullscreen[open] { display:grid; grid-template-rows:auto minmax(0,1fr); width:calc(100vw - 24px); height:calc(100dvh - 24px); max-width:none; max-height:none; }
+.ws-dialog.is-fullscreen #ws-dialog-body { min-height:0; }
+.ws-dialog.is-fullscreen .ws-fullscreen { height:100%; min-height:0; }
 .ws-widget.compact .ws-widget-subtitle,.ws-widget.compact .ws-widget-footer { display:none; }
 .workspace-upgrade-link { position:fixed; right:22px; top:16px; z-index:20; padding:9px 12px; border:1px solid var(--border); background:var(--paper); color:var(--text); border-radius:4px; font-size:11px; }
 @media(min-width:1600px) { .ws-grid { grid-auto-rows:64px; } }

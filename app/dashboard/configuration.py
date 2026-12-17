@@ -1,6 +1,7 @@
 """Strict document validation and ownership checks for every write."""
 import re
 from datetime import date, timedelta
+from sqlalchemy.exc import IntegrityError
 from app.models import db, Accounts, Categories, Currency, DashboardLayout, DashboardPreferences
 from app.services.preferences_service import get_preferences, local_now
 from .registry import REGISTRY, PRESETS, SCHEMA_VERSION, preset_widgets
@@ -172,6 +173,18 @@ def serialize(row):
 
 
 def ensure_workspace(user_id):
+    # Two tabs can initialize the same new account simultaneously. The preference
+    # primary key arbitrates the race; retry against the winner's committed layout.
+    try:
+        return _ensure_workspace(user_id)
+    except IntegrityError:
+        db.session.rollback()
+        if db.session.get(DashboardPreferences, user_id) is None:
+            raise
+        return _ensure_workspace(user_id)
+
+
+def _ensure_workspace(user_id):
     prefs = db.session.get(DashboardPreferences, user_id)
     if prefs is None:
         prefs = DashboardPreferences(user_id=user_id)
